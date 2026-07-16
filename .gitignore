@@ -1,0 +1,33 @@
+# Angular
+/dist
+/node_modules
+/.angular/cache
+
+# Electron
+/out
+/build
+*.dmg
+*.exe
+*.appx
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# npm
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build output
+/out-tsc
+
+# General
+*.log

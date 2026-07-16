@@ -1,0 +1,76 @@
+const { app, BrowserWindow, ipcMain } = require('electron');
+const path = require('path');
+const { createDatabase } = require('./database');
+
+app.disableHardwareAcceleration();
+
+let mainWindow;
+let db;
+let isDev = false;
+
+// Check if running in dev mode
+if (process.env.NODE_ENV === 'development' || process.argv.includes('--dev')) {
+  isDev = true;
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true,
+      enableRemoteModule: false
+    }
+  });
+
+  const startUrl = isDev
+    ? 'http://localhost:4200'
+    : `file://${path.join(__dirname, '../dist/hello-world-app/index.html')}`;
+
+  mainWindow.loadURL(startUrl);
+
+  const isDebug = process.argv.includes('--debug') || process.env.DEBUG === 'true';
+  if (isDev && isDebug) {
+    mainWindow.webContents.openDevTools();
+  }
+
+  mainWindow.on('closed', function () {
+    mainWindow = null;
+  });
+}
+
+function wrapHandler(fn) {
+  return async (...args) => {
+    try {
+      return await fn(...args);
+    } catch (err) {
+      console.error('IPC handler error', err);
+      throw err;
+    }
+  };
+}
+
+app.on('ready', async () => {
+  const dbPath = path.join(app.getPath('userData'), 'horses.db');
+  db = await createDatabase(dbPath);
+  createWindow();
+});
+
+ipcMain.handle('horse:getAll', wrapHandler(() => db.getAllHorses()));
+ipcMain.handle('horse:add', wrapHandler((_, horse) => db.addHorse(horse)));
+ipcMain.handle('horse:update', wrapHandler((_, horse) => db.updateHorse(horse)));
+ipcMain.handle('horse:delete', wrapHandler((_, id) => db.deleteHorse(id)));
+
+app.on('window-all-closed', function () {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
+
+app.on('activate', function () {
+  if (mainWindow === null) {
+    createWindow();
+  }
+});

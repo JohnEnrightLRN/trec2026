@@ -1,0 +1,42 @@
+<div class="page horse-page">
+  <h2>{{ local.horseTitle }}</h2>
+
+  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="button-row">
+    <button class="btn btn-primary" (click)="addNew()">{{ local.addButton }}</button>
+  </div>
+
+  <section class="horse-table">
+    <div *ngIf="horses.length === 0" class="empty-state">{{ local.noHorses }}</div>
+    <table *ngIf="horses.length > 0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ local.nameLabel }}</th>
+          <th>{{ local.legalNameLabel }}</th>
+          <th>{{ local.dobLabel }}</th>
+          <th>{{ local.heightLabel }}</th>
+          <th>{{ local.colorLabel }}</th>
+          <th>{{ local.medicalConditionsLabel }}</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let horse of horses; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ horse.name }}</td>
+          <td>{{ horse.legalName }}</td>
+          <td>{{ horse.dob }}</td>
+          <td>{{ horse.height }}</td>
+          <td>{{ horse.color }}</td>
+          <td>{{ horse.medicalConditions }}</td>
+          <td class="actions">
+            <button class="btn btn-small btn-secondary" (click)="editHorse(horse)">{{ local.editButton }}</button>
+            <button class="btn btn-small btn-danger" (click)="deleteHorse(horse)">{{ local.deleteButton }}</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>

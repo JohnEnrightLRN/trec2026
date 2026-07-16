@@ -1,0 +1,14 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">{{ title }}</div>
+    <nav class="menu">
+      <a routerLink="/home" routerLinkActive="active">{{ local.homeTitle }}</a>
+      <a routerLink="/horse" routerLinkActive="active">{{ local.horseTitle }}</a>
+      <a routerLink="/rider" routerLinkActive="active">{{ local.riderTitle }}</a>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
