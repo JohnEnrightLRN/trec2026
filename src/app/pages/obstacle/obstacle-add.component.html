@@ -1,0 +1,34 @@
+<div class="page horse-form-page">
+  <div class="form-header">
+    <button class="btn btn-back" (click)="goBack()">{{ local.backArrow }} {{ local.backButton }}</button>
+    <h2>{{ local.addNewObstacle }}</h2>
+  </div>
+
+  <form class="horse-form" (ngSubmit)="onSubmit()">
+    <div *ngIf="errorMessage" class="message error-message">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="message success-message">{{ successMessage }}</div>
+
+    <div class="form-row">
+      <label>{{ local.obstacleNameLabel }} *</label>
+      <input name="name" [(ngModel)]="model.name" required [placeholder]="local.obstacleNamePlaceholder" />
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.obstacleDescriptionLabel }} *</label>
+      <input name="description" [(ngModel)]="model.description" required [placeholder]="local.obstacleDescriptionPlaceholder" />
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.scoreSheetLabel }} *</label>
+      <select name="scoreSheet" [(ngModel)]="model.scoreSheet" required>
+        <option *ngFor="let option of scoreSheetOptions" [ngValue]="option">{{ option }}</option>
+      </select>
+    </div>
+
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary" [disabled]="!validateModel()">{{ local.addObstacleButton }}</button>
+      <button type="button" class="btn btn-secondary" (click)="resetForm()">{{ local.resetButton }}</button>
+      <button type="button" class="btn btn-secondary" (click)="goBack()">{{ local.cancelButton }}</button>
+    </div>
+  </form>
+</div>

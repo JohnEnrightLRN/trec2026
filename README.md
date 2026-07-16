@@ -1,6 +1,6 @@
-# Angular Hello World Sample App with Electron
+# trec-scoring-2026
 
-A basic Angular hello world application wrapped with Electron for cross-platform desktop deployment.
+TREC scoring application wrapped with Electron for cross-platform desktop deployment.
 
 ## Features
 

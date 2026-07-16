@@ -1,7 +1,7 @@
 {
-  "name": "hello-world-app",
+  "name": "trec-scoring-2026",
   "version": "1.0.0",
-  "description": "Angular Hello World Sample App",
+  "description": "TREC Scoring 2026 application",
   "main": "electron/main.js",
   "scripts": {
     "ng": "ng",
@@ -47,8 +47,8 @@
     "wait-on": "^7.0.1"
   },
   "build": {
-    "appId": "com.example.hello-world-app",
-    "productName": "Hello World App",
+    "appId": "com.example.trec-scoring-2026",
+    "productName": "trec-scoring-2026",
     "files": [
       "dist/**/*",
       "electron/**/*",

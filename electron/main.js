@@ -27,7 +27,7 @@ function createWindow() {
 
   const startUrl = isDev
     ? 'http://localhost:4200'
-    : `file://${path.join(__dirname, '../dist/hello-world-app/index.html')}`;
+    : `file://${path.join(__dirname, '../dist/trec-scoring-2026/index.html')}`;
 
   mainWindow.loadURL(startUrl);
 
@@ -66,6 +66,10 @@ ipcMain.handle('rider:getAll', wrapHandler(() => db.getAllRiders()));
 ipcMain.handle('rider:add', wrapHandler((_, rider) => db.addRider(rider)));
 ipcMain.handle('rider:update', wrapHandler((_, rider) => db.updateRider(rider)));
 ipcMain.handle('rider:delete', wrapHandler((_, id) => db.deleteRider(id)));
+ipcMain.handle('obstacle:getAll', wrapHandler(() => db.getAllObstacles()));
+ipcMain.handle('obstacle:add', wrapHandler((_, obstacle) => db.addObstacle(obstacle)));
+ipcMain.handle('obstacle:update', wrapHandler((_, obstacle) => db.updateObstacle(obstacle)));
+ipcMain.handle('obstacle:delete', wrapHandler((_, id) => db.deleteObstacle(id)));
 
 app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') {

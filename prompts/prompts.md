@@ -17,3 +17,21 @@ any text that is being used in the app should come from this file so that it can
 in the shared folder create a file called localStyles.scss that contains the app wide stylings for the application
 
 create any buttons in a modern stylish format - create a professional styling for the buttons being created
+
+
+
++++++++++++++++++++++++++++++++++++++
+I need to create an events area in the app.
+the data model for the event should be:
+name, eventDescription, dateOfEvent, location(text), location(google maps link - optional), type, eventlogo (similair to the rider picture)
+we should be able to modify or delete an event.
+the event can have up to 4 levels in it
+we need to be able to add riders and a single horse for that rider. We should be able to assign each horse/rider combination to a level. They will then compete against other riders in that level.
+The event can consist of between 1 and 3 phases:
+Phase 1: POR (Parcours d'Orientation et de Regularite)
+Phase 2: MA (Maitrise des Allures)
+Phase 3: PTV (Parcours en Terrain Varie)
+We need to be able to select one or three of these phases.
+For this part of the development lets leave phase 1 and 2 as blank.
+Phase 3 when selected we need to select x number of obstacles from the obstacles table. Lets put them all in a responsive grid that can select any of the obstacles. Lets have a nice select checkmark and highlight on the grid button and a count at the top of the screen to show the number selected. when the save is pressed we save those obstacles to phase three of the event. we should be able to modify the selected obstacles as required.
+in the future we are going to need to enter a score for each of the obstacles that each rider achieved

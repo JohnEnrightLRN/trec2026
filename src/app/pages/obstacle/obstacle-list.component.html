@@ -1,0 +1,53 @@
+<div class="page obstacle-page">
+  <h2>{{ local.obstacleTitle }}</h2>
+
+  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="button-row">
+    <button class="btn btn-primary" (click)="addNew()">{{ local.addObstacleButton }}</button>
+    <button class="btn btn-secondary" (click)="editSelectedObstacle()" [disabled]="!selectedObstacleId">{{ local.obstacleSelectedEditButton }}</button>
+    <button class="btn btn-danger" (click)="openDeleteConfirm()" [disabled]="!selectedObstacleId">{{ local.obstacleSelectedDeleteButton }}</button>
+  </div>
+
+  <div class="objective-panel" *ngIf="selectedObstacle">
+    <h3>{{ local.obstacleDescriptionLabel }}</h3>
+    <p>{{ selectedObstacle.description }}</p>
+  </div>
+
+  <div class="confirm-panel" *ngIf="showDeleteConfirm && selectedObstacle">
+    <h3>{{ local.confirmDeleteTitle }}</h3>
+    <p>{{ local.obstacleDeleteConfirm.replace('{name}', selectedObstacle.name) }}</p>
+    <div class="button-row">
+      <button class="btn btn-danger" (click)="deleteSelectedObstacle()">{{ local.confirmDeleteButton }}</button>
+      <button class="btn btn-secondary" (click)="cancelDelete()">{{ local.cancelButton }}</button>
+    </div>
+  </div>
+
+  <section class="obstacle-table">
+    <div *ngIf="obstacles.length === 0" class="empty-state">{{ local.noObstacles }}</div>
+    <table *ngIf="obstacles.length > 0">
+      <colgroup>
+        <col class="col-index" />
+        <col class="col-name" />
+        <col class="col-description" />
+        <col class="col-sheet" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th class="index-col">#</th>
+          <th class="name-col">{{ local.obstacleNameLabel }}</th>
+          <th class="description-cell">{{ local.obstacleDescriptionLabel }}</th>
+          <th class="sheet-col">{{ local.scoreSheetLabel }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let obstacle of obstacles; let i = index" (click)="selectObstacle(obstacle)" [class.selected-row]="isSelected(obstacle)">
+          <td class="index-col">{{ i + 1 }}</td>
+          <td class="name-col">{{ obstacle.name }}</td>
+          <td class="description-cell">{{ obstacle.description }}</td>
+          <td class="sheet-col">{{ obstacle.scoreSheet }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>

@@ -9,6 +9,10 @@ import { RiderComponent } from './pages/rider/rider.component';
 import { RiderListComponent } from './pages/rider/rider-list.component';
 import { RiderAddComponent } from './pages/rider/rider-add.component';
 import { RiderEditComponent } from './pages/rider/rider-edit.component';
+import { ObstacleComponent } from './pages/obstacle/obstacle.component';
+import { ObstacleListComponent } from './pages/obstacle/obstacle-list.component';
+import { ObstacleAddComponent } from './pages/obstacle/obstacle-add.component';
+import { ObstacleEditComponent } from './pages/obstacle/obstacle-edit.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -29,6 +33,15 @@ const routes: Routes = [
       { path: '', component: RiderListComponent },
       { path: 'add', component: RiderAddComponent },
       { path: 'edit/:id', component: RiderEditComponent }
+    ]
+  },
+  {
+    path: 'obstacle',
+    component: ObstacleComponent,
+    children: [
+      { path: '', component: ObstacleListComponent },
+      { path: 'add', component: ObstacleAddComponent },
+      { path: 'edit/:id', component: ObstacleEditComponent }
     ]
   },
   { path: '**', redirectTo: 'home' }

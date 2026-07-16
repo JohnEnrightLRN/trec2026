@@ -1,8 +1,8 @@
 <!-- Use this file to provide workspace-specific custom instructions to Copilot. For more details, visit https://code.visualstudio.com/docs/copilot/copilot-customization#_use-a-githubcopilotinstructionsmd-file -->
 
-## Angular Hello World Sample App
+## trec-scoring-2026
 
-This is a basic Angular hello world application project.
+This is the TREC scoring application project.
 
 ### Development Guidelines
 - Use Angular best practices for component creation and organization

@@ -1,0 +1,278 @@
+[
+  {
+    "obstacle_no": 1,
+    "obstacle_name": "Low Branches",
+    "relevant_score_sheet": "S/Sheet 1",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse as they pass under the low branches at rider's choice of gait."
+  },
+  {
+    "obstacle_no": 2,
+    "obstacle_name": "Bank",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "The horse and rider must show correct balance while negotiating the bank at rider's choice of gait."
+  },
+  {
+    "obstacle_no": 3,
+    "obstacle_name": "Riding One-Handed, Figure Eight",
+    "relevant_score_sheet": "S/Sheet 1",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. The course designer will specify which barrels will be A and B. The rider negotiates the barrels in order A to B with one hand only on the reins, at rider's choice of gait, and without knocking any of the barrels over. The rider must not touch the reins with their free hand until the hind feet have exited the flags."
+  },
+  {
+    "obstacle_no": 4,
+    "obstacle_name": "In-Hand Corridor",
+    "relevant_score_sheet": "S/Sheet 2",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. The horse and rider must move through the corridor at rider's choice of gait."
+  },
+  {
+    "obstacle_no": 5,
+    "obstacle_name": "Ridden Corridor",
+    "relevant_score_sheet": "S/Sheet 1",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. Ride through the corridor at rider's choice of gait."
+  },
+  {
+    "obstacle_no": 6,
+    "obstacle_name": "In-Hand Drop",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the correct approach of the rider and the willingness of the horse. Changes of gait and jumping from a standstill are allowed."
+  },
+  {
+    "obstacle_no": 7,
+    "obstacle_name": "Ridden Drop",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "To be ridden to show the correct approach of the rider and the willingness of the horse. Changes of gait and jumping from a standstill are allowed."
+  },
+  {
+    "obstacle_no": 8,
+    "obstacle_name": "In-Hand Step Up",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. Changes of gait and jumping from a standstill are allowed."
+  },
+  {
+    "obstacle_no": 9,
+    "obstacle_name": "Ridden Step-Up",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "To be ridden to show a good approach of the rider and the willingness of the horse. Changes of gait and jumping from a standstill are allowed."
+  },
+  {
+    "obstacle_no": 10,
+    "obstacle_name": "Dip",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "The horse and rider must show correct balance at rider's choice of gait."
+  },
+  {
+    "obstacle_no": 11,
+    "obstacle_name": "In-Hand Staircase Down",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Obstacle must be negotiated in walk. Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 12,
+    "obstacle_name": "Ridden Staircase Down",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Obstacle must be negotiated in walk. Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 13,
+    "obstacle_name": "In-Hand Staircase Up",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Obstacle must be negotiated in walk. Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 14,
+    "obstacle_name": "Ridden Staircase Up",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Obstacle must be negotiated in walk. Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 15,
+    "obstacle_name": "In-Hand Ditch",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. Changes of gait and jumping from a standstill are allowed. Horse must not step down into the ditch."
+  },
+  {
+    "obstacle_no": 16,
+    "obstacle_name": "Ridden Ditch",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "To be ridden to highlight the willingness of the horse as well as the correct approach of the rider allowing control when jumping. Changes of gait and jumping from a standstill are allowed. Horse must not step down into the ditch."
+  },
+  {
+    "obstacle_no": 17,
+    "obstacle_name": "Water Crossing",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Showing a good approach of the rider and willingness of the horse. Obstacle must be negotiated in walk."
+  },
+  {
+    "obstacle_no": 18,
+    "obstacle_name": "Hedge",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "To be ridden to highlight the willingness of the horse as well as the correct approach of the rider allowing control of the horse. Changes of gait and jumping from a standstill are allowed."
+  },
+  {
+    "obstacle_no": 19,
+    "obstacle_name": "In-Hand Immobility",
+    "relevant_score_sheet": "S/Sheet 5",
+    "objective": "Demonstrate the obedience and calmness of the horse while the rider stands a distance away."
+  },
+  {
+    "obstacle_no": 20,
+    "obstacle_name": "Mounted Immobility",
+    "relevant_score_sheet": "S/Sheet 5",
+    "objective": "Demonstrate the obedience and calmness of the horse. The rider enters the circle mounted. The horse must stay in the 2.5m circle (the horse may move within the circle)."
+  },
+  {
+    "obstacle_no": 21,
+    "obstacle_name": "In-Hand S-Bend Test",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Obstacle must be negotiated in walk. Demonstrate the correct approach and aids of the rider and the forwardness of the horse while manoeuvring through an S-shaped corridor."
+  },
+  {
+    "obstacle_no": 22,
+    "obstacle_name": "Ridden S-Bend Test",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Obstacle must be negotiated in walk. Demonstrate the correct approach and aids of the rider and the forwardness of the horse while manoeuvring through an S-shaped corridor."
+  },
+  {
+    "obstacle_no": 23,
+    "obstacle_name": "Mounting",
+    "relevant_score_sheet": "S/Sheet 6",
+    "objective": "To demonstrate the obedience and calmness of the horse and the precision of the rider. The use of a mounting block is permitted."
+  },
+  {
+    "obstacle_no": 24,
+    "obstacle_name": "Path Crossing",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "To be ridden to highlight the willingness of the horse as well as the correct approach of the rider allowing control of the horse. Changes of gait and jumping from a standstill are allowed. IMPORTANT: Parts A and B are to be completed as one obstacle. If a horse runs out or refuses part B, the rider must present to the start of the obstacle again to jump both parts A and B."
+  },
+  {
+    "obstacle_no": 25,
+    "obstacle_name": "In-Hand Footbridge",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Obstacle must be negotiated at a walk. Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 26,
+    "obstacle_name": "Ridden Footbridge",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Obstacle must be negotiated at walk. Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 27,
+    "obstacle_name": "Leading Up an Incline",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 28,
+    "obstacle_name": "Riding Up an Incline",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 29,
+    "obstacle_name": "Leading down an Incline",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 30,
+    "obstacle_name": "Riding down an Incline",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 31,
+    "obstacle_name": "Gate",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Demonstrate the correct approach of the rider and willingness and correct movement of the horse. The rider must open and close the gate while remaining on horseback. Changing hands without releasing or letting go of the gate is allowed."
+  },
+  {
+    "obstacle_no": 32,
+    "obstacle_name": "Ridden Rein Back",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Reining back for 2m to 4m in a corridor. Rider must show the obedience of the horse at reining back and the appropriateness of the actions of the rider. The horse can enter and leave the obstacle in any gait."
+  },
+  {
+    "obstacle_no": 33,
+    "obstacle_name": "Slalom",
+    "relevant_score_sheet": "S/Sheet 1",
+    "objective": "Demonstrate the correct approach of the rider and the willingness of the horse while riding through the slalom at rider's choice of gait, and without knocking any of the posts over."
+  },
+  {
+    "obstacle_no": 34,
+    "obstacle_name": "Tree Trunk",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "To be ridden to highlight the forwardness of the horse, the correct approach and attitude of the rider allowing control of the horse. Changes of gait and jumping from a standstill are allowed."
+  },
+  {
+    "obstacle_no": 35,
+    "obstacle_name": "In Hand Tree Trunk",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. Changes of gait and jumping from a standstill are allowed."
+  },
+  {
+    "obstacle_no": 36,
+    "obstacle_name": "Horse Trailer",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Obstacle must be negotiated in walk. Demonstrate the correct approach of the rider and willingness of the horse while the horse is led in and out of the trailer. The horse must be loaded from the rear and unloaded at the front."
+  },
+  {
+    "obstacle_no": 37,
+    "obstacle_name": "In-Hand Rein Back",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the obedience of the horse at reining back and the appropriateness of the actions of the rider. All aids are accepted if they are discreet."
+  },
+  {
+    "obstacle_no": 38,
+    "obstacle_name": "The Shamrock",
+    "relevant_score_sheet": "S/Sheet 1",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse, as the rider negotiates the barrels A-B-C as shown in the diagram at the rider's choice of gait without knocking any of the barrels over."
+  },
+  {
+    "obstacle_no": 39,
+    "obstacle_name": "In-Hand Gate",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the correct approach of the rider and willingness and correct movement of the horse. The rider must open and close the gate. Changing hands without releasing or letting go of the gate is allowed."
+  },
+  {
+    "obstacle_no": 40,
+    "obstacle_name": "Slalom Ridden 1 handed",
+    "relevant_score_sheet": "S/Sheet 1",
+    "objective": "Demonstrate the correct approach of the rider and the willingness of the horse while riding through the slalom with one hand only on the reins, at rider's choice of gait, and without knocking any of the posts over."
+  },
+  {
+    "obstacle_no": 41,
+    "obstacle_name": "Ridden 1 handed Corridor",
+    "relevant_score_sheet": "S/Sheet 1",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. Ride through the corridor with one hand only on the reins at rider's choice of gait."
+  },
+  {
+    "obstacle_no": 42,
+    "obstacle_name": "One Handed 8 - Style",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. The course designer will specify which barrels will be A and B. The rider negotiates the barrels in order A to B with one hand only on the reins, at rider's choice of gait, and without knocking any of the barrels over."
+  },
+  {
+    "obstacle_no": 43,
+    "obstacle_name": "Ticket Punch Road Closed",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Obstacle must be negotiated in a walk (A-B-C-A). Demonstrate the correct approach of the rider and willingness of the horse. Horse's front feet to go over the marked line in zone B, back feet to go over the marked line in zone C."
+  },
+  {
+    "obstacle_no": 44,
+    "obstacle_name": "Tree Roots",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "Obstacle must be negotiated in TROT. Demonstrate the correct approach of the rider and willingness of the horse."
+  },
+  {
+    "obstacle_no": 45,
+    "obstacle_name": "Show Jump",
+    "relevant_score_sheet": "S/Sheet 3",
+    "objective": "To be ridden to highlight the willingness of the horse as well as the correct approach of the rider allowing control of the horse. Changes of gait and jumping from a standstill are allowed."
+  },
+  {
+    "obstacle_no": 46,
+    "obstacle_name": "In-Hand Show Jump",
+    "relevant_score_sheet": "S/Sheet 4",
+    "objective": "Demonstrate the correct approach of the rider and willingness of the horse. Changes of gait and jumping from a standstill are allowed."
+  }
+]

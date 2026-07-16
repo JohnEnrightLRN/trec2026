@@ -1,0 +1,133 @@
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+  font-style: italic;
+}
+
+.obstacle-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.obstacle-table {
+  width: 100%;
+  margin-top: 2rem;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.col-index {
+  width: 5%;
+}
+
+.col-name {
+  width: 22%;
+}
+
+.col-description {
+  width: 58%;
+}
+
+.col-sheet {
+  width: 15%;
+}
+
+thead {
+  background-color: #f5f5f5;
+  border-bottom: 2px solid #ddd;
+}
+
+th {
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+.description-cell {
+  white-space: normal;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.index-col {
+  white-space: nowrap;
+}
+
+.name-col {
+  white-space: nowrap;
+}
+
+.sheet-col {
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background-color: #f9f9f9;
+}
+
+.obstacle-table tbody tr {
+  cursor: pointer;
+}
+
+.selected-row {
+  background-color: #eaf3ff;
+}
+
+.selected-row:hover {
+  background-color: #dceaff;
+}
+
+.confirm-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #f0c2c7;
+  border-radius: 8px;
+  background: #fff4f5;
+}
+
+.confirm-panel h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.confirm-panel p {
+  margin: 0 0 1rem 0;
+}
+
+.objective-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #c9d8f0;
+  border-radius: 8px;
+  background: #f5f9ff;
+}
+
+.objective-panel h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.objective-panel p {
+  margin: 0;
+  line-height: 1.5;
+}

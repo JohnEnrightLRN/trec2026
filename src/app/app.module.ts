@@ -13,6 +13,10 @@ import { RiderListComponent } from './pages/rider/rider-list.component';
 import { RiderAddComponent } from './pages/rider/rider-add.component';
 import { RiderEditComponent } from './pages/rider/rider-edit.component';
 import { DateYmdPipe } from './shared/date-ymd.pipe';
+import { ObstacleComponent } from './pages/obstacle/obstacle.component';
+import { ObstacleListComponent } from './pages/obstacle/obstacle-list.component';
+import { ObstacleAddComponent } from './pages/obstacle/obstacle-add.component';
+import { ObstacleEditComponent } from './pages/obstacle/obstacle-edit.component';
 
 @NgModule({
   declarations: [
@@ -26,6 +30,10 @@ import { DateYmdPipe } from './shared/date-ymd.pipe';
     RiderListComponent,
     RiderAddComponent,
     RiderEditComponent,
+    ObstacleComponent,
+    ObstacleListComponent,
+    ObstacleAddComponent,
+    ObstacleEditComponent,
     DateYmdPipe
   ],
   imports: [
