@@ -1,0 +1,62 @@
+<div class="page rider-page">
+  <h2>{{ local.riderTitle }}</h2>
+
+  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="button-row">
+    <button class="btn btn-primary" (click)="addNew()">{{ local.addRiderButton }}</button>
+    <button class="btn btn-secondary" (click)="editSelectedRider()" [disabled]="!selectedRiderId">{{ local.riderSelectedEditButton }}</button>
+    <button class="btn btn-danger" (click)="openDeleteConfirm()" [disabled]="!selectedRiderId">{{ local.riderSelectedDeleteButton }}</button>
+  </div>
+
+  <div class="confirm-panel" *ngIf="showDeleteConfirm && selectedRider">
+    <h3>{{ local.confirmDeleteTitle }}</h3>
+    <p>{{ local.riderDeleteConfirm.replace('{name}', selectedRider.name) }}</p>
+    <div class="button-row">
+      <button class="btn btn-danger" (click)="deleteSelectedRider()">{{ local.confirmDeleteButton }}</button>
+      <button class="btn btn-secondary" (click)="cancelDelete()">{{ local.cancelButton }}</button>
+    </div>
+  </div>
+
+  <section class="rider-table">
+    <div *ngIf="riders.length === 0" class="empty-state">{{ local.noRiders }}</div>
+    <table *ngIf="riders.length > 0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ local.profileLabel }}</th>
+          <th>{{ local.nameLabel }}</th>
+          <th>{{ local.dobLabel }}</th>
+          <th>{{ local.levelLabel }}</th>
+          <th>{{ local.riderTypeLabel }}</th>
+          <th>{{ local.contactPhoneLabel }}</th>
+          <th>{{ local.emergencyPhoneLabel }}</th>
+          <th>{{ local.horseTitle }}</th>
+          <th>{{ local.medicalConditionsLabel }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rider of riders; let i = index" [class.junior-row]="isJunior(rider)" [class.selected-row]="isSelected(rider)" (click)="selectRider(rider)">
+          <td>{{ i + 1 }}</td>
+          <td>
+            <div class="avatar" [attr.aria-label]="rider.name">
+              <img *ngIf="rider.image" [src]="rider.image" [alt]="rider.name" />
+              <span *ngIf="!rider.image">{{ getInitials(rider.name) }}</span>
+            </div>
+          </td>
+          <td>
+            {{ rider.name }}
+            <span *ngIf="isJunior(rider)" class="junior-badge">{{ local.juniorRiderIndicator }}</span>
+          </td>
+          <td>{{ rider.dob | dateYmd }}</td>
+          <td>{{ rider.level }}</td>
+          <td>{{ riderTypeLabel(rider) }}</td>
+          <td>{{ rider.contactPhone }}</td>
+          <td>{{ rider.emergencyPhone }}</td>
+          <td>{{ getHorseName(rider.horseId) }}</td>
+          <td>{{ rider.medicalConditions || local.noneValue }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>

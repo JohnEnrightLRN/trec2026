@@ -5,6 +5,17 @@
 
   <div class="button-row">
     <button class="btn btn-primary" (click)="addNew()">{{ local.addButton }}</button>
+    <button class="btn btn-secondary" (click)="editSelectedHorse()" [disabled]="!selectedHorseId">{{ local.horseSelectedEditButton }}</button>
+    <button class="btn btn-danger" (click)="openDeleteConfirm()" [disabled]="!selectedHorseId">{{ local.horseSelectedDeleteButton }}</button>
+  </div>
+
+  <div class="confirm-panel" *ngIf="showDeleteConfirm && selectedHorse">
+    <h3>{{ local.confirmDeleteTitle }}</h3>
+    <p>{{ local.horseDeleteConfirm.replace('{name}', selectedHorse.name) }}</p>
+    <div class="button-row">
+      <button class="btn btn-danger" (click)="deleteSelectedHorse()">{{ local.confirmDeleteButton }}</button>
+      <button class="btn btn-secondary" (click)="cancelDelete()">{{ local.cancelButton }}</button>
+    </div>
   </div>
 
   <section class="horse-table">
@@ -13,28 +24,30 @@
       <thead>
         <tr>
           <th>#</th>
+          <th>{{ local.horseProfileLabel }}</th>
           <th>{{ local.nameLabel }}</th>
           <th>{{ local.legalNameLabel }}</th>
           <th>{{ local.dobLabel }}</th>
           <th>{{ local.heightLabel }}</th>
           <th>{{ local.colorLabel }}</th>
           <th>{{ local.medicalConditionsLabel }}</th>
-          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let horse of horses; let i = index">
+        <tr *ngFor="let horse of horses; let i = index" (click)="selectHorse(horse)" [class.selected-row]="isSelected(horse)">
           <td>{{ i + 1 }}</td>
+          <td>
+            <div class="horse-avatar" [attr.aria-label]="horse.name">
+              <img *ngIf="horse.image" [src]="horse.image" [alt]="horse.name" />
+              <span *ngIf="!horse.image">{{ getInitials(horse.name) }}</span>
+            </div>
+          </td>
           <td>{{ horse.name }}</td>
           <td>{{ horse.legalName }}</td>
-          <td>{{ horse.dob }}</td>
+          <td>{{ horse.dob | dateYmd }}</td>
           <td>{{ horse.height }}</td>
           <td>{{ horse.color }}</td>
           <td>{{ horse.medicalConditions }}</td>
-          <td class="actions">
-            <button class="btn btn-small btn-secondary" (click)="editHorse(horse)">{{ local.editButton }}</button>
-            <button class="btn btn-small btn-danger" (click)="deleteHorse(horse)">{{ local.deleteButton }}</button>
-          </td>
         </tr>
       </tbody>
     </table>

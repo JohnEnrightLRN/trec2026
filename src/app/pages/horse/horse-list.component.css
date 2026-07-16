@@ -5,9 +5,19 @@
   font-style: italic;
 }
 
+.horse-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .horse-table {
+  width: 100%;
   margin-top: 2rem;
-  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
 
 table {
@@ -29,21 +39,64 @@ th {
   text-align: left;
   font-weight: 600;
   color: #333;
+  white-space: nowrap;
 }
 
 td {
   padding: 12px;
   border-bottom: 1px solid #eee;
+  white-space: nowrap;
 }
 
 tbody tr:hover {
   background-color: #f9f9f9;
 }
 
-.actions {
-  white-space: nowrap;
+.horse-table tbody tr {
+  cursor: pointer;
 }
 
-.actions button {
-  margin-right: 8px;
+.horse-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 10px rgba(180, 83, 9, 0.28);
+}
+
+.horse-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.selected-row {
+  background-color: #eaf3ff;
+}
+
+.selected-row:hover {
+  background-color: #dceaff;
+}
+
+.confirm-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #f0c2c7;
+  border-radius: 8px;
+  background: #fff4f5;
+}
+
+.confirm-panel h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.confirm-panel p {
+  margin: 0 0 1rem 0;
 }

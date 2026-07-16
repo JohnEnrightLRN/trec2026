@@ -62,6 +62,10 @@ ipcMain.handle('horse:getAll', wrapHandler(() => db.getAllHorses()));
 ipcMain.handle('horse:add', wrapHandler((_, horse) => db.addHorse(horse)));
 ipcMain.handle('horse:update', wrapHandler((_, horse) => db.updateHorse(horse)));
 ipcMain.handle('horse:delete', wrapHandler((_, id) => db.deleteHorse(id)));
+ipcMain.handle('rider:getAll', wrapHandler(() => db.getAllRiders()));
+ipcMain.handle('rider:add', wrapHandler((_, rider) => db.addRider(rider)));
+ipcMain.handle('rider:update', wrapHandler((_, rider) => db.updateRider(rider)));
+ipcMain.handle('rider:delete', wrapHandler((_, id) => db.deleteRider(id)));
 
 app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') {

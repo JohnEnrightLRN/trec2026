@@ -1,9 +1,10 @@
 .app-shell {
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   background: #f5f7fb;
   color: #20232a;
+  overflow: hidden;
 }
 
 .topbar {
@@ -36,4 +37,6 @@
 .main-content {
   padding: 1.5rem;
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }

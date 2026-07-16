@@ -9,6 +9,10 @@ import { HorseListComponent } from './pages/horse/horse-list.component';
 import { HorseAddComponent } from './pages/horse/horse-add.component';
 import { HorseEditComponent } from './pages/horse/horse-edit.component';
 import { RiderComponent } from './pages/rider/rider.component';
+import { RiderListComponent } from './pages/rider/rider-list.component';
+import { RiderAddComponent } from './pages/rider/rider-add.component';
+import { RiderEditComponent } from './pages/rider/rider-edit.component';
+import { DateYmdPipe } from './shared/date-ymd.pipe';
 
 @NgModule({
   declarations: [
@@ -18,7 +22,11 @@ import { RiderComponent } from './pages/rider/rider.component';
     HorseListComponent,
     HorseAddComponent,
     HorseEditComponent,
-    RiderComponent
+    RiderComponent,
+    RiderListComponent,
+    RiderAddComponent,
+    RiderEditComponent,
+    DateYmdPipe
   ],
   imports: [
     BrowserModule,

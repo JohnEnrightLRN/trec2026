@@ -1,0 +1,78 @@
+<div class="page rider-form-page">
+  <div class="form-header">
+    <button class="btn btn-back" (click)="goBack()">{{ local.backArrow }} {{ local.backButton }}</button>
+    <h2>{{ local.addNewRider }}</h2>
+  </div>
+
+  <form class="rider-form" (ngSubmit)="onSubmit()">
+    <div *ngIf="errorMessage" class="message error-message">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="message success-message">{{ successMessage }}</div>
+
+    <div class="profile-preview">
+      <div class="avatar-large">
+        <img *ngIf="model.image" [src]="model.image" [alt]="model.name || local.riderTitle" />
+        <span *ngIf="!model.image">{{ getInitials(model.name) }}</span>
+      </div>
+      <div class="profile-actions">
+        <label class="btn btn-secondary file-btn">
+          {{ local.uploadImageButton }}
+          <input type="file" accept="image/*" (change)="onImageSelected($event)" />
+        </label>
+        <button type="button" class="btn btn-secondary" (click)="removeImage()">{{ local.removeImageButton }}</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.nameLabel }} *</label>
+      <input name="name" [(ngModel)]="model.name" required [placeholder]="local.riderNamePlaceholder" />
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.dobLabel }} *</label>
+      <input type="date" name="dob" [(ngModel)]="model.dob" required />
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.levelLabel }} *</label>
+      <select name="level" [(ngModel)]="model.level" required>
+        <option [ngValue]="1">1</option>
+        <option [ngValue]="2">2</option>
+        <option [ngValue]="3">3</option>
+        <option [ngValue]="4">4</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.contactPhoneLabel }} *</label>
+      <input name="contactPhone" [(ngModel)]="model.contactPhone" required [placeholder]="local.contactPhonePlaceholder" />
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.emergencyPhoneLabel }} *</label>
+      <input name="emergencyPhone" [(ngModel)]="model.emergencyPhone" required [placeholder]="local.emergencyPhonePlaceholder" />
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.horseTitle }}</label>
+      <select name="horseId" [(ngModel)]="model.horseId">
+        <option [ngValue]="null">{{ local.unassignedHorse }}</option>
+        <option *ngFor="let horse of horses" [ngValue]="horse.id">{{ horse.name }}</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.medicalConditionsLabel }}</label>
+      <textarea
+        name="medicalConditions"
+        [(ngModel)]="model.medicalConditions"
+        [placeholder]="local.riderMedicalPlaceholder"
+      ></textarea>
+    </div>
+
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary" [disabled]="!validateModel()">{{ local.addRiderButton }}</button>
+      <button type="button" class="btn btn-secondary" (click)="resetForm()">{{ local.resetButton }}</button>
+      <button type="button" class="btn btn-secondary" (click)="goBack()">{{ local.cancelButton }}</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,126 @@
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+  font-style: italic;
+}
+
+.rider-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rider-table {
+  width: 100%;
+  margin-top: 2rem;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+thead {
+  background-color: #f5f8fc;
+  border-bottom: 2px solid #dfe6f1;
+}
+
+th {
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #2e3a4f;
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid #eef2f8;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background-color: #f9fbff;
+}
+
+.rider-table tbody tr {
+  cursor: pointer;
+}
+
+tbody tr.junior-row {
+  background-color: #fff8ef;
+}
+
+tbody tr.junior-row:hover {
+  background-color: #fff2de;
+}
+
+tbody tr.selected-row,
+tbody tr.junior-row.selected-row {
+  background-color: #eaf3ff;
+}
+
+tbody tr.selected-row:hover,
+tbody tr.junior-row.selected-row:hover {
+  background-color: #dceaff;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d7cf6 0%, #1b5dcb 100%);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 10px rgba(45, 124, 246, 0.28);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.junior-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffedd5;
+  color: #9a3412;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.confirm-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #f0c2c7;
+  border-radius: 8px;
+  background: #fff4f5;
+}
+
+.confirm-panel h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.confirm-panel p {
+  margin: 0 0 1rem 0;
+}

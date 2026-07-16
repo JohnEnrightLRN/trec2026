@@ -23,9 +23,41 @@ export class HorseAddComponent {
       legalName: '',
       dob: '',
       height: '',
+      image: '',
       color: '',
       medicalConditions: ''
     };
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files[0] ? input.files[0] : null;
+
+    if (!file) {
+      this.model.image = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.model.image = typeof reader.result === 'string' ? reader.result : '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  removeImage(): void {
+    this.model.image = '';
+  }
+
+  getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) {
+      return '?';
+    }
+    if (parts.length === 1) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   }
 
   validateModel(): boolean {

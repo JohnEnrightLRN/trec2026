@@ -10,6 +10,20 @@
     <div *ngIf="errorMessage" class="message error-message">{{ errorMessage }}</div>
     <div *ngIf="successMessage" class="message success-message">{{ successMessage }}</div>
 
+    <div class="horse-profile-preview">
+      <div class="horse-avatar-large">
+        <img *ngIf="model.image" [src]="model.image" [alt]="model.name || local.horseTitle" />
+        <span *ngIf="!model.image">{{ getInitials(model.name) }}</span>
+      </div>
+      <div class="profile-actions">
+        <label class="btn btn-secondary file-btn">
+          {{ local.uploadHorseImageButton }}
+          <input type="file" accept="image/*" (change)="onImageSelected($event)" />
+        </label>
+        <button type="button" class="btn btn-secondary" (click)="removeImage()">{{ local.removeHorseImageButton }}</button>
+      </div>
+    </div>
+
     <div class="form-row">
       <label>{{ local.nameLabel }} *</label>
       <input name="name" [(ngModel)]="model.name" required placeholder="Enter horse name" />

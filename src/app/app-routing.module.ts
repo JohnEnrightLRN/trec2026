@@ -6,6 +6,9 @@ import { HorseListComponent } from './pages/horse/horse-list.component';
 import { HorseAddComponent } from './pages/horse/horse-add.component';
 import { HorseEditComponent } from './pages/horse/horse-edit.component';
 import { RiderComponent } from './pages/rider/rider.component';
+import { RiderListComponent } from './pages/rider/rider-list.component';
+import { RiderAddComponent } from './pages/rider/rider-add.component';
+import { RiderEditComponent } from './pages/rider/rider-edit.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -19,7 +22,15 @@ const routes: Routes = [
       { path: 'edit/:id', component: HorseEditComponent }
     ]
   },
-  { path: 'rider', component: RiderComponent },
+  {
+    path: 'rider',
+    component: RiderComponent,
+    children: [
+      { path: '', component: RiderListComponent },
+      { path: 'add', component: RiderAddComponent },
+      { path: 'edit/:id', component: RiderEditComponent }
+    ]
+  },
   { path: '**', redirectTo: 'home' }
 ];
 
