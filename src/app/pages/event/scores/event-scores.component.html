@@ -1,0 +1,105 @@
+<div class="page event-scores-page" *ngIf="!loading && event as selectedEvent">
+  <div class="scores-header">
+    <h2>{{ local.updateScoresButton }}: {{ selectedEvent.name }}</h2>
+    <button type="button" class="btn btn-secondary" (click)="goBack()">{{ local.backToEventsButton }}</button>
+  </div>
+
+  <div *ngIf="errorMessage" class="message error-message">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="message success-message">{{ successMessage }}</div>
+
+  <div class="event-submenu">
+    <button
+      type="button"
+      class="submenu-btn"
+      [class.active]="activePage === 'POR'"
+      [disabled]="!availablePages.includes('POR')"
+      (click)="setActivePage('POR')"
+    >{{ local.phasePorLabel }}</button>
+    <button
+      type="button"
+      class="submenu-btn"
+      [class.active]="activePage === 'MA'"
+      [disabled]="!availablePages.includes('MA')"
+      (click)="setActivePage('MA')"
+    >{{ local.phaseMaLabel }}</button>
+    <button
+      type="button"
+      class="submenu-btn"
+      [class.active]="activePage === 'PTV'"
+      [disabled]="!availablePages.includes('PTV')"
+      (click)="setActivePage('PTV')"
+    >{{ local.phasePtvLabel }}</button>
+  </div>
+
+  <section class="card-section" *ngIf="activePage === 'POR'">
+    <h3>{{ local.phasePorLabel }}</h3>
+    <p>{{ local.eventScoresPorPlaceholder }}</p>
+  </section>
+
+  <section class="card-section" *ngIf="activePage === 'MA'">
+    <h3>{{ local.phaseMaLabel }}</h3>
+    <p>{{ local.eventScoresMaPlaceholder }}</p>
+  </section>
+
+  <section class="card-section ptv-layout" *ngIf="activePage === 'PTV'">
+    <div class="ptv-obstacle-column">
+      <h3>{{ local.obstacleTitle }}</h3>
+      <div class="obstacle-button-list">
+        <button
+          type="button"
+          class="obstacle-nav-btn"
+          *ngFor="let obstacle of eventObstacles"
+          [class.active]="selectedObstacleId === obstacle.id"
+          [class.status-empty]="obstacleStatus(obstacle.id) === 'empty'"
+          [class.status-partial]="obstacleStatus(obstacle.id) === 'partial'"
+          [class.status-complete]="obstacleStatus(obstacle.id) === 'complete'"
+          (click)="selectObstacle(obstacle.id)"
+        >
+          <span>{{ obstacle.name }}</span>
+          <span class="obstacle-complete-indicator" *ngIf="isObstacleComplete(obstacle.id)">✓</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="ptv-score-column" *ngIf="selectedObstacleId as obstacleId">
+      <h3>{{ local.eventScoresObstacleLabel }}: {{ obstacleNameById(obstacleId) }}</h3>
+
+      <div class="level-score-group" *ngFor="let level of participantLevelsInUse">
+        <h4>{{ local.levelLabel }} {{ level }}</h4>
+
+        <div class="score-row" *ngFor="let participant of participantsForLevel(level)">
+          <label class="score-rider-name">{{ riderNameById(participant.riderId) }} (#{{ participant.riderNumber }})</label>
+          <input
+            type="text"
+            class="score-input"
+            inputmode="numeric"
+            maxlength="2"
+            [value]="scoreValue(obstacleId, participant.riderId)"
+            (keydown)="onScoreKeyDown($event)"
+            (input)="updateScoreInput(obstacleId, participant.riderId, $any($event.target).value)"
+            [placeholder]="local.eventScoresScorePlaceholder"
+          />
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="button" class="btn btn-primary" (click)="saveScoresForSelectedObstacle()">{{ local.eventScoresSaveButton }}</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="page" *ngIf="loading">
+  <p>{{ local.eventScoresLoading }}</p>
+</div>
+
+<div class="unsaved-modal-backdrop" *ngIf="isUnsavedDialogOpen" (click)="keepEditing()">
+  <div class="unsaved-modal" (click)="$event.stopPropagation()">
+    <h3>{{ local.eventUnsavedChangesTitle }}</h3>
+    <p>{{ local.eventUnsavedChangesPrompt }}</p>
+    <div class="unsaved-modal-actions">
+      <button type="button" class="btn btn-secondary" (click)="keepEditing()">{{ local.eventUnsavedStayButton }}</button>
+      <button type="button" class="btn btn-primary" (click)="saveChanges()">{{ local.eventUnsavedSaveButton }}</button>
+    </div>
+  </div>
+</div>

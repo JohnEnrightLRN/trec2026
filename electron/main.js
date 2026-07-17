@@ -75,6 +75,8 @@ ipcMain.handle('event:getById', wrapHandler((_, id) => db.getEventById(id)));
 ipcMain.handle('event:add', wrapHandler((_, event) => db.addEvent(event)));
 ipcMain.handle('event:update', wrapHandler((_, event) => db.updateEvent(event)));
 ipcMain.handle('event:delete', wrapHandler((_, id) => db.deleteEvent(id)));
+ipcMain.handle('eventScore:getPtv', wrapHandler((_, eventId) => db.getEventPtvScores(eventId)));
+ipcMain.handle('eventScore:savePtv', wrapHandler((_, payload) => db.saveEventPtvScores(payload)));
 
 app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') {

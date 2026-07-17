@@ -106,7 +106,10 @@ export class EventListComponent implements OnInit {
   }
 
   updateScores(event: EventModel): void {
-    this.featurePending(this.local.updateScoresButton, event);
+    if (!event.id) {
+      return;
+    }
+    this.router.navigate(['/event/scores', event.id]);
   }
 
   async printHeights(event: EventModel): Promise<void> {

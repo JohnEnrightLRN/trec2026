@@ -107,8 +107,19 @@ async function createDatabase(dbPath) {
     FOREIGN KEY (eventId) REFERENCES events(id)
   )`);
 
+  db.run(`CREATE TABLE IF NOT EXISTS eventPtvScores (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventId INTEGER NOT NULL,
+    obstacleId INTEGER NOT NULL,
+    riderId INTEGER NOT NULL,
+    score REAL NOT NULL,
+    FOREIGN KEY (eventId) REFERENCES events(id)
+  )`);
+
   db.run('CREATE INDEX IF NOT EXISTS idx_eventParticipants_eventId ON eventParticipants(eventId)');
   db.run('CREATE INDEX IF NOT EXISTS idx_eventPhase3Obstacles_eventId ON eventPhase3Obstacles(eventId)');
+  db.run('CREATE INDEX IF NOT EXISTS idx_eventPtvScores_eventId ON eventPtvScores(eventId)');
+  db.run('CREATE UNIQUE INDEX IF NOT EXISTS idx_eventPtvScores_unique ON eventPtvScores(eventId, obstacleId, riderId)');
 
   const riderColumnsResult = db.exec('PRAGMA table_info(riders)');
   const riderColumns = riderColumnsResult[0]?.values?.map(column => String(column[1])) || [];
@@ -402,6 +413,91 @@ async function createDatabase(dbPath) {
       participants: getEventParticipants(eventId),
       phase3ObstacleIds: getEventPhase3ObstacleIds(eventId)
     };
+  }
+
+  function getEventPtvScoresInternal(eventId) {
+    const stmt = db.prepare(`
+      SELECT eventId, obstacleId, riderId, score
+      FROM eventPtvScores
+      WHERE eventId=@eventId
+      ORDER BY obstacleId ASC, riderId ASC
+    `);
+    stmt.bind({ '@eventId': eventId });
+    const scores = [];
+    while (stmt.step()) {
+      const row = stmt.getAsObject();
+      const obstacleId = Number(row.obstacleId);
+      const riderId = Number(row.riderId);
+      const score = Number(row.score);
+      if (Number.isInteger(obstacleId) && Number.isInteger(riderId) && Number.isFinite(score)) {
+        scores.push({
+          eventId: Number(eventId),
+          obstacleId,
+          riderId,
+          score
+        });
+      }
+    }
+    stmt.free();
+    return scores;
+  }
+
+  function saveEventPtvScoresInternal(payload) {
+    const eventId = Number(payload?.eventId);
+    const obstacleId = Number(payload?.obstacleId);
+    const scores = Array.isArray(payload?.scores) ? payload.scores : [];
+
+    if (!Number.isInteger(eventId) || eventId < 1 || !Number.isInteger(obstacleId) || obstacleId < 1) {
+      throw new Error('Invalid event or obstacle id for score save');
+    }
+
+    const event = getEventByIdInternal(eventId);
+    if (!event) {
+      throw new Error('Event not found for score save');
+    }
+
+    if (!event.phase3ObstacleIds.includes(obstacleId)) {
+      throw new Error('Obstacle does not belong to this event PTV setup');
+    }
+
+    const participantRiderIds = new Set(event.participants.map(item => item.riderId));
+    const normalized = [];
+
+    for (const item of scores) {
+      const riderId = Number(item?.riderId);
+      const score = Number(item?.score);
+
+      if (!Number.isInteger(riderId) || !participantRiderIds.has(riderId)) {
+        throw new Error('Score rider does not belong to event participants');
+      }
+
+      if (!Number.isInteger(score) || score < 0 || score > 10) {
+        throw new Error('Score value is invalid');
+      }
+
+      normalized.push({ riderId, score });
+    }
+
+    const deleteStmt = db.prepare('DELETE FROM eventPtvScores WHERE eventId=@eventId AND obstacleId=@obstacleId');
+    deleteStmt.run({ '@eventId': eventId, '@obstacleId': obstacleId });
+    deleteStmt.free();
+
+    if (normalized.length > 0) {
+      const insertStmt = db.prepare(`INSERT INTO eventPtvScores (eventId, obstacleId, riderId, score)
+        VALUES (@eventId, @obstacleId, @riderId, @score)`);
+      for (const item of normalized) {
+        insertStmt.run({
+          '@eventId': eventId,
+          '@obstacleId': obstacleId,
+          '@riderId': item.riderId,
+          '@score': item.score
+        });
+      }
+      insertStmt.free();
+    }
+
+    save();
+    return { eventId, obstacleId };
   }
 
   function replaceEventParticipants(eventId, participants) {
@@ -922,12 +1018,26 @@ async function createDatabase(dbPath) {
       childObstaclesStmt.run({ '@eventId': eventId });
       childObstaclesStmt.free();
 
+      const childScoresStmt = db.prepare('DELETE FROM eventPtvScores WHERE eventId=@eventId');
+      childScoresStmt.run({ '@eventId': eventId });
+      childScoresStmt.free();
+
       const eventStmt = db.prepare('DELETE FROM events WHERE id=@id');
       eventStmt.run({ '@id': eventId });
       eventStmt.free();
 
       save();
       return { id: eventId };
+    },
+    getEventPtvScores: (eventId) => {
+      const id = Number(eventId);
+      if (!Number.isInteger(id) || id < 1) {
+        return [];
+      }
+      return getEventPtvScoresInternal(id);
+    },
+    saveEventPtvScores: (payload) => {
+      return saveEventPtvScoresInternal(payload);
     }
   };
 }

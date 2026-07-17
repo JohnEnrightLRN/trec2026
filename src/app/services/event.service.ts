@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EventModel } from '../models/event.model';
+import { EventModel, EventPtvScoreModel, SaveEventPtvScoreModel } from '../models/event.model';
 
 @Injectable({
   providedIn: 'root'
@@ -23,5 +23,17 @@ export class EventService {
 
   async deleteEvent(id: number): Promise<void> {
     return window.electron.ipcRenderer.invoke('event:delete', id);
+  }
+
+  async getEventPtvScores(eventId: number): Promise<EventPtvScoreModel[]> {
+    return window.electron.ipcRenderer.invoke('eventScore:getPtv', eventId);
+  }
+
+  async saveEventPtvScores(eventId: number, obstacleId: number, scores: SaveEventPtvScoreModel[]): Promise<void> {
+    return window.electron.ipcRenderer.invoke('eventScore:savePtv', {
+      eventId,
+      obstacleId,
+      scores
+    });
   }
 }

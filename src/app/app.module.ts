@@ -21,6 +21,7 @@ import { EventComponent } from './pages/event/event.component';
 import { EventListComponent } from './pages/event/event-list.component';
 import { EventAddComponent } from './pages/event/event-add.component';
 import { EventEditComponent } from './pages/event/event-edit.component';
+import { EventScoresComponent } from './pages/event/scores/event-scores.component';
 
 @NgModule({
   declarations: [
@@ -42,6 +43,7 @@ import { EventEditComponent } from './pages/event/event-edit.component';
     EventListComponent,
     EventAddComponent,
     EventEditComponent,
+    EventScoresComponent,
     DateYmdPipe
   ],
   imports: [

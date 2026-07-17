@@ -181,5 +181,14 @@ export const LOCAL_TEXT = {
   eventUnsavedChangesTitle: 'Unsaved Changes',
   eventUnsavedStayButton: 'Keep Editing',
   eventUnsavedLeaveButton: 'Discard Changes',
-  eventUnsavedSaveButton: 'Save Changes'
+  eventUnsavedSaveButton: 'Save Changes',
+  eventScoresLoading: 'Loading event scores...',
+  eventScoresPorPlaceholder: 'POR scoring will be available soon.',
+  eventScoresMaPlaceholder: 'MA scoring will be available soon.',
+  eventScoresObstacleLabel: 'Obstacle',
+  eventScoresScorePlaceholder: 'Score',
+  eventScoresSaveButton: 'Save Scores',
+  eventScoresSaved: 'Scores saved successfully.',
+  eventScoresValidationError: 'Scores must be a whole number between 0 and 10.',
+  eventScoresSaveError: 'Unable to save scores right now.'
 };

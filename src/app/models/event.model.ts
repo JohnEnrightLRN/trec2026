@@ -24,3 +24,15 @@ export interface EventModel {
   participants: EventParticipantModel[];
   phase3ObstacleIds: number[];
 }
+
+export interface EventPtvScoreModel {
+  eventId: number;
+  obstacleId: number;
+  riderId: number;
+  score: number;
+}
+
+export interface SaveEventPtvScoreModel {
+  riderId: number;
+  score: number;
+}
