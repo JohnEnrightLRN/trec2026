@@ -1,0 +1,62 @@
+<div class="page event-page">
+  <h2>{{ local.eventTitle }}</h2>
+
+  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="button-row">
+    <button class="btn btn-primary" (click)="addNew()">{{ local.addEventButton }}</button>
+  </div>
+
+  <div class="confirm-panel" *ngIf="showDeleteConfirm && selectedEvent">
+    <h3>{{ local.confirmDeleteTitle }}</h3>
+    <p>{{ local.eventDeleteConfirm.replace('{name}', selectedEvent.name) }}</p>
+    <div class="button-row">
+      <button class="btn btn-danger" (click)="deleteSelectedEvent()">{{ local.confirmDeleteButton }}</button>
+      <button class="btn btn-secondary" (click)="cancelDelete()">{{ local.cancelButton }}</button>
+    </div>
+  </div>
+
+  <section class="event-table">
+    <div *ngIf="events.length === 0" class="empty-state">{{ local.noEvents }}</div>
+    <table *ngIf="events.length > 0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ local.eventNameLabel }}</th>
+          <th>{{ local.eventDateRangeLabel }}</th>
+          <th>{{ local.locationLabel }}</th>
+          <th>{{ local.eventLevelsLabel }}</th>
+          <th>{{ local.phasesLabel }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let event of events; let i = index">
+          <tr (click)="selectEvent(event)" [class.selected-row]="isSelected(event)">
+            <td>{{ i + 1 }}</td>
+            <td>{{ event.name }}</td>
+            <td>
+              {{ (event.eventStartDate || event.dateOfEvent) | dateYmd }}
+              <span *ngIf="(event.eventEndDate || event.eventStartDate) && (event.eventEndDate || event.eventStartDate) !== (event.eventStartDate || event.dateOfEvent)">
+                - {{ (event.eventEndDate || event.eventStartDate) | dateYmd }}
+              </span>
+            </td>
+            <td>{{ event.locationText }}</td>
+            <td>{{ event.levels.join(', ') }}</td>
+            <td>{{ phaseSummary(event) }}</td>
+          </tr>
+          <tr *ngIf="isSelected(event)" class="selected-actions-row">
+            <td colspan="6">
+              <div class="inline-actions">
+                <button type="button" class="btn btn-secondary btn-small" (click)="editEvent(event)">{{ local.editButton }}</button>
+                <button type="button" class="btn btn-danger btn-small" (click)="openDeleteConfirm(event)">{{ local.deleteButton }}</button>
+                <button type="button" class="btn btn-secondary btn-small" (click)="updateScores(event)">{{ local.updateScoresButton }}</button>
+                <button type="button" class="btn btn-secondary btn-small" [disabled]="!hasParticipants(event)" (click)="printHeights(event)">{{ local.printHeightsButton }}</button>
+                <button type="button" class="btn btn-secondary btn-small" (click)="finalResults(event)">{{ local.finalResultsButton }}</button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </section>
+</div>

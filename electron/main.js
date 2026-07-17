@@ -70,6 +70,11 @@ ipcMain.handle('obstacle:getAll', wrapHandler(() => db.getAllObstacles()));
 ipcMain.handle('obstacle:add', wrapHandler((_, obstacle) => db.addObstacle(obstacle)));
 ipcMain.handle('obstacle:update', wrapHandler((_, obstacle) => db.updateObstacle(obstacle)));
 ipcMain.handle('obstacle:delete', wrapHandler((_, id) => db.deleteObstacle(id)));
+ipcMain.handle('event:getAll', wrapHandler(() => db.getAllEvents()));
+ipcMain.handle('event:getById', wrapHandler((_, id) => db.getEventById(id)));
+ipcMain.handle('event:add', wrapHandler((_, event) => db.addEvent(event)));
+ipcMain.handle('event:update', wrapHandler((_, event) => db.updateEvent(event)));
+ipcMain.handle('event:delete', wrapHandler((_, id) => db.deleteEvent(id)));
 
 app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') {

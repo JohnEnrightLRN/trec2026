@@ -73,6 +73,43 @@ async function createDatabase(dbPath) {
     scoreSheet TEXT NOT NULL
   )`);
 
+  db.run(`CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    eventDescription TEXT NOT NULL,
+    eventStartDate TEXT NOT NULL,
+    eventEndDate TEXT NOT NULL,
+    dateOfEvent TEXT NOT NULL,
+    locationText TEXT NOT NULL,
+    locationMapLink TEXT,
+    type TEXT NOT NULL DEFAULT '',
+    eventLogo TEXT,
+    levels TEXT NOT NULL DEFAULT '[1]',
+    phases TEXT NOT NULL
+  )`);
+
+  db.run(`CREATE TABLE IF NOT EXISTS eventParticipants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventId INTEGER NOT NULL,
+    riderId INTEGER NOT NULL,
+    riderNumber INTEGER NOT NULL DEFAULT 1,
+    horseId INTEGER NOT NULL,
+    level INTEGER NOT NULL,
+    classification TEXT NOT NULL DEFAULT 'Individual',
+    linkedRiderId INTEGER,
+    FOREIGN KEY (eventId) REFERENCES events(id)
+  )`);
+
+  db.run(`CREATE TABLE IF NOT EXISTS eventPhase3Obstacles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventId INTEGER NOT NULL,
+    obstacleId INTEGER NOT NULL,
+    FOREIGN KEY (eventId) REFERENCES events(id)
+  )`);
+
+  db.run('CREATE INDEX IF NOT EXISTS idx_eventParticipants_eventId ON eventParticipants(eventId)');
+  db.run('CREATE INDEX IF NOT EXISTS idx_eventPhase3Obstacles_eventId ON eventPhase3Obstacles(eventId)');
+
   const riderColumnsResult = db.exec('PRAGMA table_info(riders)');
   const riderColumns = riderColumnsResult[0]?.values?.map(column => String(column[1])) || [];
   if (!riderColumns.includes('riderType')) {
@@ -96,6 +133,42 @@ async function createDatabase(dbPath) {
   const obstacleColumns = obstacleColumnsResult[0]?.values?.map(column => String(column[1])) || [];
   if (!obstacleColumns.includes('obstacleNo')) {
     db.run('ALTER TABLE obstacles ADD COLUMN obstacleNo INTEGER');
+  }
+
+  const eventColumnsResult = db.exec('PRAGMA table_info(events)');
+  const eventColumns = eventColumnsResult[0]?.values?.map(column => String(column[1])) || [];
+  if (!eventColumns.includes('eventStartDate')) {
+    db.run("ALTER TABLE events ADD COLUMN eventStartDate TEXT NOT NULL DEFAULT ''");
+  }
+  if (!eventColumns.includes('eventEndDate')) {
+    db.run("ALTER TABLE events ADD COLUMN eventEndDate TEXT NOT NULL DEFAULT ''");
+  }
+  if (!eventColumns.includes('levels')) {
+    db.run("ALTER TABLE events ADD COLUMN levels TEXT NOT NULL DEFAULT '[1]'");
+  }
+
+  db.run(`UPDATE events
+    SET eventStartDate = CASE
+      WHEN IFNULL(TRIM(eventStartDate), '') = '' THEN dateOfEvent
+      ELSE eventStartDate
+    END`);
+
+  db.run(`UPDATE events
+    SET eventEndDate = CASE
+      WHEN IFNULL(TRIM(eventEndDate), '') = '' THEN eventStartDate
+      ELSE eventEndDate
+    END`);
+
+  const eventParticipantColumnsResult = db.exec('PRAGMA table_info(eventParticipants)');
+  const eventParticipantColumns = eventParticipantColumnsResult[0]?.values?.map(column => String(column[1])) || [];
+  if (!eventParticipantColumns.includes('riderNumber')) {
+    db.run('ALTER TABLE eventParticipants ADD COLUMN riderNumber INTEGER NOT NULL DEFAULT 1');
+  }
+  if (!eventParticipantColumns.includes('classification')) {
+    db.run("ALTER TABLE eventParticipants ADD COLUMN classification TEXT NOT NULL DEFAULT 'Individual'");
+  }
+  if (!eventParticipantColumns.includes('linkedRiderId')) {
+    db.run('ALTER TABLE eventParticipants ADD COLUMN linkedRiderId INTEGER');
   }
 
   db.run('CREATE UNIQUE INDEX IF NOT EXISTS idx_obstacles_obstacleNo ON obstacles(obstacleNo) WHERE obstacleNo IS NOT NULL');
@@ -130,6 +203,250 @@ async function createDatabase(dbPath) {
       return normalized;
     }
     return riderTypeFromDob(dob);
+  }
+
+  function parsePhases(phases) {
+    if (Array.isArray(phases)) {
+      return phases.filter(item => item === 'POR' || item === 'MA' || item === 'PTV');
+    }
+
+    if (typeof phases === 'string') {
+      try {
+        const parsed = JSON.parse(phases);
+        return Array.isArray(parsed)
+          ? parsed.filter(item => item === 'POR' || item === 'MA' || item === 'PTV')
+          : [];
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  }
+
+  function parseLevels(levels) {
+    if (Array.isArray(levels)) {
+      return [...new Set(levels
+        .map(item => Number(item))
+        .filter(item => Number.isInteger(item) && item >= 1 && item <= 4))].sort((a, b) => a - b);
+    }
+
+    if (typeof levels === 'string') {
+      try {
+        const parsed = JSON.parse(levels);
+        return parseLevels(parsed);
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  }
+
+  function validateEvent(event, requireId = false) {
+    const id = Number(event?.id);
+    const name = String(event?.name ?? '').trim();
+    const eventDescription = String(event?.eventDescription ?? '').trim();
+    const eventStartDate = String(event?.eventStartDate ?? event?.dateOfEvent ?? '').trim();
+    const eventEndDate = String(event?.eventEndDate ?? eventStartDate).trim();
+    const dateOfEvent = eventStartDate;
+    const locationText = String(event?.locationText ?? '').trim();
+    const locationMapLink = String(event?.locationMapLink ?? '').trim();
+    const eventLogo = String(event?.eventLogo ?? '').trim();
+    const levels = parseLevels(event?.levels);
+    const phases = parsePhases(event?.phases);
+    const participants = Array.isArray(event?.participants) ? event.participants : [];
+    const phase3ObstacleIdsRaw = Array.isArray(event?.phase3ObstacleIds) ? event.phase3ObstacleIds : [];
+    const phase3ObstacleIds = phase3ObstacleIdsRaw
+      .map(item => Number(item))
+      .filter(item => Number.isInteger(item) && item > 0);
+
+    if (requireId && !Number.isInteger(id)) {
+      throw new Error('Missing event id');
+    }
+
+    if (!name || !eventDescription || !eventStartDate || !eventEndDate || !locationText) {
+      throw new Error('Missing required event fields');
+    }
+
+    if (eventStartDate > eventEndDate) {
+      throw new Error('Event start date must be before or equal to end date');
+    }
+
+    if (!levels.length) {
+      throw new Error('Select at least one event level');
+    }
+
+    if (phases.includes('PTV') && phase3ObstacleIds.length === 0) {
+      throw new Error('PTV phase requires obstacle selection');
+    }
+
+    const cleanedParticipants = participants.map((item, index) => {
+      const riderId = Number(item?.riderId);
+      const riderNumber = Number(item?.riderNumber ?? (index + 1));
+      const horseId = Number(item?.horseId);
+      const level = Number(item?.level ?? 1);
+      const classificationRaw = String(item?.classification ?? 'Individual').trim().toLowerCase();
+      const classification = classificationRaw === 'pair' ? 'Pair' : 'Individual';
+      const linkedParticipantRiderId = item?.linkedParticipantRiderId ? Number(item.linkedParticipantRiderId) : null;
+
+      if (!Number.isInteger(riderId) || riderId < 1 || !Number.isInteger(horseId) || horseId < 1) {
+        throw new Error('Invalid event participant rider or horse');
+      }
+
+      if (!Number.isInteger(riderNumber) || riderNumber < 1) {
+        throw new Error('Invalid event participant rider number');
+      }
+
+      if (!Number.isInteger(level) || !levels.includes(level)) {
+        throw new Error('Event participant level is invalid');
+      }
+
+      return { riderId, riderNumber, horseId, level, classification, linkedParticipantRiderId };
+    });
+
+    const riderIdSet = new Set(cleanedParticipants.map(item => item.riderId));
+    for (const participant of cleanedParticipants) {
+      if (participant.classification === 'Pair') {
+        if (!participant.linkedParticipantRiderId || participant.linkedParticipantRiderId === participant.riderId) {
+          throw new Error('Pair participant link is invalid');
+        }
+
+        if (!riderIdSet.has(participant.linkedParticipantRiderId)) {
+          throw new Error('Pair participant link does not exist in event participants');
+        }
+      }
+    }
+
+    return {
+      id,
+      name,
+      eventDescription,
+      eventStartDate,
+      eventEndDate,
+      dateOfEvent,
+      locationText,
+      locationMapLink,
+      eventLogo,
+      levels,
+      phases,
+      participants: cleanedParticipants,
+      phase3ObstacleIds
+    };
+  }
+
+  function getEventParticipants(eventId) {
+    const stmt = db.prepare(`
+      SELECT riderId, riderNumber, horseId, level, classification, linkedRiderId
+      FROM eventParticipants
+      WHERE eventId=@eventId
+      ORDER BY riderNumber ASC, id ASC
+    `);
+    stmt.bind({ '@eventId': eventId });
+    const participants = [];
+    while (stmt.step()) {
+      const row = stmt.getAsObject();
+      participants.push({
+        riderId: Number(row.riderId),
+        riderNumber: Number(row.riderNumber ?? 1),
+        horseId: Number(row.horseId),
+        level: Number(row.level),
+        classification: String(row.classification ?? 'Individual') === 'Pair' ? 'Pair' : 'Individual',
+        linkedParticipantRiderId: row.linkedRiderId ? Number(row.linkedRiderId) : null
+      });
+    }
+    stmt.free();
+    return participants;
+  }
+
+  function getEventPhase3ObstacleIds(eventId) {
+    const stmt = db.prepare('SELECT obstacleId FROM eventPhase3Obstacles WHERE eventId=@eventId ORDER BY id ASC');
+    stmt.bind({ '@eventId': eventId });
+    const obstacleIds = [];
+    while (stmt.step()) {
+      const row = stmt.getAsObject();
+      const obstacleId = Number(row.obstacleId);
+      if (Number.isInteger(obstacleId) && obstacleId > 0) {
+        obstacleIds.push(obstacleId);
+      }
+    }
+    stmt.free();
+    return obstacleIds;
+  }
+
+  function getEventByIdInternal(eventId) {
+    const stmt = db.prepare('SELECT * FROM events WHERE id=@id LIMIT 1');
+    stmt.bind({ '@id': eventId });
+    let row = null;
+    if (stmt.step()) {
+      row = stmt.getAsObject();
+    }
+    stmt.free();
+
+    if (!row) {
+      return null;
+    }
+
+    return {
+      id: Number(row.id),
+      name: String(row.name ?? ''),
+      eventDescription: String(row.eventDescription ?? ''),
+      eventStartDate: String(row.eventStartDate ?? row.dateOfEvent ?? ''),
+      eventEndDate: String(row.eventEndDate ?? row.eventStartDate ?? row.dateOfEvent ?? ''),
+      dateOfEvent: String(row.dateOfEvent ?? ''),
+      locationText: String(row.locationText ?? ''),
+      locationMapLink: String(row.locationMapLink ?? ''),
+      eventLogo: String(row.eventLogo ?? ''),
+      levels: parseLevels(String(row.levels ?? '[]')),
+      phases: parsePhases(String(row.phases ?? '[]')),
+      participants: getEventParticipants(eventId),
+      phase3ObstacleIds: getEventPhase3ObstacleIds(eventId)
+    };
+  }
+
+  function replaceEventParticipants(eventId, participants) {
+    const deleteStmt = db.prepare('DELETE FROM eventParticipants WHERE eventId=@eventId');
+    deleteStmt.run({ '@eventId': eventId });
+    deleteStmt.free();
+
+    if (!participants.length) {
+      return;
+    }
+
+    const insertStmt = db.prepare(`INSERT INTO eventParticipants (eventId, riderId, riderNumber, horseId, level, classification, linkedRiderId)
+      VALUES (@eventId, @riderId, @riderNumber, @horseId, @level, @classification, @linkedRiderId)`);
+    for (const participant of participants) {
+      insertStmt.run({
+        '@eventId': eventId,
+        '@riderId': participant.riderId,
+        '@riderNumber': participant.riderNumber,
+        '@horseId': participant.horseId,
+        '@level': participant.level,
+        '@classification': participant.classification,
+        '@linkedRiderId': participant.linkedParticipantRiderId
+      });
+    }
+    insertStmt.free();
+  }
+
+  function replaceEventPhase3Obstacles(eventId, obstacleIds) {
+    const deleteStmt = db.prepare('DELETE FROM eventPhase3Obstacles WHERE eventId=@eventId');
+    deleteStmt.run({ '@eventId': eventId });
+    deleteStmt.free();
+
+    if (!obstacleIds.length) {
+      return;
+    }
+
+    const insertStmt = db.prepare(`INSERT INTO eventPhase3Obstacles (eventId, obstacleId)
+      VALUES (@eventId, @obstacleId)`);
+    for (const obstacleId of obstacleIds) {
+      insertStmt.run({
+        '@eventId': eventId,
+        '@obstacleId': obstacleId
+      });
+    }
+    insertStmt.free();
   }
 
   function seedHorses() {
@@ -500,6 +817,117 @@ async function createDatabase(dbPath) {
       stmt.free();
       save();
       return { id };
+    },
+    getAllEvents: () => {
+      const stmt = db.prepare('SELECT * FROM events ORDER BY dateOfEvent DESC, id DESC');
+      const events = [];
+      while (stmt.step()) {
+        const row = stmt.getAsObject();
+        const id = Number(row.id);
+        events.push({
+          id,
+          name: String(row.name ?? ''),
+          eventDescription: String(row.eventDescription ?? ''),
+          eventStartDate: String(row.eventStartDate ?? row.dateOfEvent ?? ''),
+          eventEndDate: String(row.eventEndDate ?? row.eventStartDate ?? row.dateOfEvent ?? ''),
+          dateOfEvent: String(row.dateOfEvent ?? ''),
+          locationText: String(row.locationText ?? ''),
+          locationMapLink: String(row.locationMapLink ?? ''),
+          eventLogo: String(row.eventLogo ?? ''),
+          levels: parseLevels(String(row.levels ?? '[]')),
+          phases: parsePhases(String(row.phases ?? '[]')),
+          participants: getEventParticipants(id),
+          phase3ObstacleIds: getEventPhase3ObstacleIds(id)
+        });
+      }
+      stmt.free();
+      return events;
+    },
+    getEventById: (id) => {
+      const eventId = Number(id);
+      if (!Number.isInteger(eventId)) {
+        return null;
+      }
+      return getEventByIdInternal(eventId);
+    },
+    addEvent: (event) => {
+      const valid = validateEvent(event, false);
+
+      const insertStmt = db.prepare(`INSERT INTO events (name, eventDescription, eventStartDate, eventEndDate, dateOfEvent, locationText, locationMapLink, type, eventLogo, levels, phases)
+        VALUES (@name, @eventDescription, @eventStartDate, @eventEndDate, @dateOfEvent, @locationText, @locationMapLink, @type, @eventLogo, @levels, @phases)`);
+      insertStmt.run({
+        '@name': valid.name,
+        '@eventDescription': valid.eventDescription,
+        '@eventStartDate': valid.eventStartDate,
+        '@eventEndDate': valid.eventEndDate,
+        '@dateOfEvent': valid.dateOfEvent,
+        '@locationText': valid.locationText,
+        '@locationMapLink': valid.locationMapLink,
+        '@type': '',
+        '@eventLogo': valid.eventLogo,
+        '@levels': JSON.stringify(valid.levels),
+        '@phases': JSON.stringify(valid.phases)
+      });
+      insertStmt.free();
+
+      const result = db.exec('SELECT last_insert_rowid() AS id');
+      const eventId = Number(result[0]?.values?.[0]?.[0]);
+
+      replaceEventParticipants(eventId, valid.participants);
+      replaceEventPhase3Obstacles(eventId, valid.phase3ObstacleIds);
+      save();
+      return getEventByIdInternal(eventId);
+    },
+    updateEvent: (event) => {
+      const valid = validateEvent(event, true);
+      const existing = getEventByIdInternal(valid.id);
+      if (!existing) {
+        throw new Error('Event not found');
+      }
+
+      const updateStmt = db.prepare(`UPDATE events
+        SET name=@name, eventDescription=@eventDescription, eventStartDate=@eventStartDate,
+            eventEndDate=@eventEndDate, dateOfEvent=@dateOfEvent,
+            locationText=@locationText, locationMapLink=@locationMapLink, type=@type,
+            eventLogo=@eventLogo, levels=@levels, phases=@phases
+        WHERE id=@id`);
+      updateStmt.run({
+        '@id': valid.id,
+        '@name': valid.name,
+        '@eventDescription': valid.eventDescription,
+        '@eventStartDate': valid.eventStartDate,
+        '@eventEndDate': valid.eventEndDate,
+        '@dateOfEvent': valid.dateOfEvent,
+        '@locationText': valid.locationText,
+        '@locationMapLink': valid.locationMapLink,
+        '@type': '',
+        '@eventLogo': valid.eventLogo,
+        '@levels': JSON.stringify(valid.levels),
+        '@phases': JSON.stringify(valid.phases)
+      });
+      updateStmt.free();
+
+      replaceEventParticipants(valid.id, valid.participants);
+      replaceEventPhase3Obstacles(valid.id, valid.phase3ObstacleIds);
+      save();
+      return getEventByIdInternal(valid.id);
+    },
+    deleteEvent: (id) => {
+      const eventId = Number(id);
+      const childParticipantsStmt = db.prepare('DELETE FROM eventParticipants WHERE eventId=@eventId');
+      childParticipantsStmt.run({ '@eventId': eventId });
+      childParticipantsStmt.free();
+
+      const childObstaclesStmt = db.prepare('DELETE FROM eventPhase3Obstacles WHERE eventId=@eventId');
+      childObstaclesStmt.run({ '@eventId': eventId });
+      childObstaclesStmt.free();
+
+      const eventStmt = db.prepare('DELETE FROM events WHERE id=@id');
+      eventStmt.run({ '@id': eventId });
+      eventStmt.free();
+
+      save();
+      return { id: eventId };
     }
   };
 }

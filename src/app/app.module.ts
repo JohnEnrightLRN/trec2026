@@ -17,6 +17,10 @@ import { ObstacleComponent } from './pages/obstacle/obstacle.component';
 import { ObstacleListComponent } from './pages/obstacle/obstacle-list.component';
 import { ObstacleAddComponent } from './pages/obstacle/obstacle-add.component';
 import { ObstacleEditComponent } from './pages/obstacle/obstacle-edit.component';
+import { EventComponent } from './pages/event/event.component';
+import { EventListComponent } from './pages/event/event-list.component';
+import { EventAddComponent } from './pages/event/event-add.component';
+import { EventEditComponent } from './pages/event/event-edit.component';
 
 @NgModule({
   declarations: [
@@ -34,6 +38,10 @@ import { ObstacleEditComponent } from './pages/obstacle/obstacle-edit.component'
     ObstacleListComponent,
     ObstacleAddComponent,
     ObstacleEditComponent,
+    EventComponent,
+    EventListComponent,
+    EventAddComponent,
+    EventEditComponent,
     DateYmdPipe
   ],
   imports: [

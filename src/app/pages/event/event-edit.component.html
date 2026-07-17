@@ -1,0 +1,228 @@
+<div class="page event-form-page" *ngIf="model as event">
+  <div class="form-header">
+    <h2>{{ local.editEventTitle }}: {{ event.name }}</h2>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" (click)="goBack()">{{ local.backToEventsButton }}</button>
+      <button type="submit" class="btn btn-primary" form="eventEditForm">{{ local.updateEventButton }}</button>
+    </div>
+  </div>
+
+  <div class="event-submenu">
+    <button type="button" class="submenu-btn" [class.active]="activePage === 'GENERAL'" (click)="setActivePage('GENERAL')">{{ local.eventPageGeneral }}</button>
+    <button type="button" class="submenu-btn" [class.active]="activePage === 'PARTICIPANTS'" [disabled]="!isPageEnabled('PARTICIPANTS')" (click)="setActivePage('PARTICIPANTS')">{{ local.eventPageParticipants }}</button>
+    <button type="button" class="submenu-btn" [class.active]="activePage === 'POR'" [disabled]="!isPageEnabled('POR')" (click)="setActivePage('POR')">{{ local.eventPagePor }}</button>
+    <button type="button" class="submenu-btn" [class.active]="activePage === 'MA'" [disabled]="!isPageEnabled('MA')" (click)="setActivePage('MA')">{{ local.eventPageMa }}</button>
+    <button type="button" class="submenu-btn" [class.active]="activePage === 'PTV'" [disabled]="!isPageEnabled('PTV')" (click)="setActivePage('PTV')">{{ local.eventPagePtv }}</button>
+  </div>
+
+  <form id="eventEditForm" class="event-form" (ngSubmit)="onSubmit()">
+    <div *ngIf="errorMessage" class="message error-message">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="message success-message">{{ successMessage }}</div>
+
+    <section *ngIf="activePage === 'GENERAL'">
+    <div class="logo-preview">
+      <div class="event-avatar">
+        <img *ngIf="event.eventLogo" [src]="event.eventLogo" [alt]="event.name || local.eventTitle" />
+        <span *ngIf="!event.eventLogo">{{ getInitials(event.name) }}</span>
+      </div>
+      <div class="profile-actions">
+        <label class="btn btn-secondary file-btn">
+          {{ local.uploadEventLogoButton }}
+          <input type="file" accept="image/*" (change)="onLogoSelected($event)" />
+        </label>
+        <button type="button" class="btn btn-secondary" (click)="removeLogo()">{{ local.removeEventLogoButton }}</button>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-row">
+        <label>{{ local.eventNameLabel }} *</label>
+        <input name="name" [(ngModel)]="event.name" required [placeholder]="local.eventNamePlaceholder" />
+      </div>
+
+      <div class="form-row">
+        <label>{{ local.eventStartDateLabel }} *</label>
+        <input type="date" name="eventStartDate" [(ngModel)]="event.eventStartDate" required />
+      </div>
+
+      <div class="form-row">
+        <label>{{ local.eventEndDateLabel }} *</label>
+        <input type="date" name="eventEndDate" [(ngModel)]="event.eventEndDate" required />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>{{ local.eventDescriptionLabel }} *</label>
+      <textarea name="eventDescription" [(ngModel)]="event.eventDescription" required [placeholder]="local.eventDescriptionPlaceholder"></textarea>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-row">
+        <label>{{ local.locationLabel }} *</label>
+        <input name="locationText" [(ngModel)]="event.locationText" required [placeholder]="local.locationPlaceholder" />
+      </div>
+      <div class="form-row">
+        <label>{{ local.locationMapLinkLabel }}</label>
+        <input name="locationMapLink" [(ngModel)]="event.locationMapLink" [placeholder]="local.locationMapLinkPlaceholder" />
+      </div>
+    </div>
+
+    <section class="card-section">
+      <h3>{{ local.eventLevelsLabel }}</h3>
+      <div class="level-row">
+        <label *ngFor="let level of levels" class="level-item">
+          <input type="checkbox" [checked]="isLevelSelected(level)" (change)="toggleLevel(level)" />
+          <span>{{ local.levelLabel }} {{ level }}</span>
+        </label>
+      </div>
+      <p class="hint">{{ local.eventLevelHint }}</p>
+    </section>
+
+    <section class="card-section">
+      <h3>{{ local.phasesLabel }}</h3>
+      <div class="phase-row">
+        <label><input type="checkbox" [checked]="hasPhase('POR')" (change)="togglePhase('POR')" /> {{ local.phasePorLabel }}</label>
+        <label><input type="checkbox" [checked]="hasPhase('MA')" (change)="togglePhase('MA')" /> {{ local.phaseMaLabel }}</label>
+        <label><input type="checkbox" [checked]="hasPhase('PTV')" (change)="togglePhase('PTV')" /> {{ local.phasePtvLabel }}</label>
+      </div>
+      <p class="hint">{{ local.phasePageHint }}</p>
+    </section>
+    </section>
+
+    <section class="card-section" *ngIf="activePage === 'PARTICIPANTS'">
+      <h3>{{ local.participantsLabel }}</h3>
+      <div class="participant-builder">
+        <div class="participant-field">
+          <label class="field-label">{{ local.riderTitle }}</label>
+          <select class="event-select" [(ngModel)]="selectedRiderId" (ngModelChange)="onRiderSelectionChange()" [disabled]="isRiderSelectionDisabled" [ngModelOptions]="{ standalone: true }">
+            <option [ngValue]="null">{{ local.selectRiderLabel }}</option>
+            <option *ngFor="let rider of availableRiders" [ngValue]="rider.id">{{ rider.name }}</option>
+          </select>
+        </div>
+        <div class="participant-field">
+          <label class="field-label">{{ local.horseTitle }}</label>
+          <select class="event-select" [(ngModel)]="selectedHorseId" [disabled]="isHorseSelectionDisabled" [ngModelOptions]="{ standalone: true }">
+            <option [ngValue]="null">{{ local.selectHorseLabel }}</option>
+            <option *ngFor="let horse of horses" [ngValue]="horse.id">{{ horse.name }}</option>
+          </select>
+        </div>
+        <div class="participant-field">
+          <label class="field-label">{{ local.levelLabel }}</label>
+          <select class="event-select" [(ngModel)]="selectedParticipantLevel" (ngModelChange)="onParticipantLevelChange()" [ngModelOptions]="{ standalone: true }">
+            <option *ngFor="let level of event.levels" [ngValue]="level">{{ level }}</option>
+          </select>
+        </div>
+        <div class="participant-field">
+          <label class="field-label">{{ local.classificationLabel }}</label>
+          <select class="event-select" [(ngModel)]="selectedParticipantClassification" (ngModelChange)="onClassificationChange()" [ngModelOptions]="{ standalone: true }">
+            <option [ngValue]="'Individual'">{{ local.individualLabel }}</option>
+            <option [ngValue]="'Pair'">{{ local.pairLabel }}</option>
+          </select>
+        </div>
+        <div class="participant-row-break"></div>
+        <div class="participant-field">
+          <label class="field-label">{{ local.linkPairLabel }}</label>
+          <select class="event-select" [(ngModel)]="selectedLinkedParticipantRiderId" [disabled]="isLinkPairDisabled" [ngModelOptions]="{ standalone: true }">
+            <option [ngValue]="null">{{ local.selectLinkPairLabel }}</option>
+            <option *ngFor="let linked of availableLinkPairParticipants" [ngValue]="linked.riderId">{{ riderNameById(linked.riderId) }} (#{{ linked.riderNumber }})</option>
+          </select>
+        </div>
+        <div class="participant-field participant-button-field">
+          <label class="field-label">&nbsp;</label>
+          <button type="button" class="btn btn-secondary" (click)="addParticipant()">{{ editingParticipantRiderId ? local.updateParticipantButton : local.addParticipantButton }}</button>
+        </div>
+        <div class="participant-field participant-button-field" *ngIf="editingParticipantRiderId">
+          <label class="field-label">&nbsp;</label>
+          <button type="button" class="btn btn-secondary" (click)="cancelParticipantEdit()">{{ local.cancelParticipantEditButton }}</button>
+        </div>
+      </div>
+
+      <div class="participant-table-wrap" *ngIf="event.participants.length > 0">
+        <table class="participant-table">
+          <thead>
+            <tr>
+              <th>{{ local.riderNumberLabel }}</th>
+              <th>{{ local.riderTitle }}</th>
+              <th>{{ local.horseTitle }}</th>
+              <th>{{ local.levelLabel }}</th>
+              <th>{{ local.classificationLabel }}</th>
+              <th>{{ local.linkPairLabel }}</th>
+              <th>{{ local.actionsLabel }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let level of participantLevelsInUse">
+              <tr class="participant-level-row">
+                <td colspan="7">{{ local.levelLabel }} {{ level }}</td>
+              </tr>
+              <tr *ngFor="let participant of participantsForLevel(level)">
+                <td>{{ participant.riderNumber }}</td>
+                <td>
+                  {{ riderNameById(participant.riderId) }}
+                  <span *ngIf="isJuniorRiderById(participant.riderId)" class="junior-badge">{{ local.juniorRiderIndicator }}</span>
+                </td>
+                <td>{{ horseNameById(participant.horseId) }}</td>
+                <td>{{ participant.level }}</td>
+                <td>{{ participant.classification }}</td>
+                <td>{{ participant.linkedParticipantRiderId ? riderNameById(participant.linkedParticipantRiderId) : local.noneValue }}</td>
+                <td>
+                  <div class="participant-actions">
+                    <button type="button" class="btn btn-small btn-secondary" (click)="editParticipant(participant)">{{ local.editButton }}</button>
+                    <button type="button" class="btn btn-small btn-danger" (click)="removeParticipant(event.participants.indexOf(participant))">{{ local.deleteButton }}</button>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card-section" *ngIf="activePage === 'POR'">
+      <h3>{{ local.phasePorLabel }}</h3>
+      <p>{{ local.eventPorPlaceholder }}</p>
+    </section>
+
+    <section class="card-section" *ngIf="activePage === 'MA'">
+      <h3>{{ local.phaseMaLabel }}</h3>
+      <p>{{ local.eventMaPlaceholder }}</p>
+    </section>
+
+    <section *ngIf="activePage === 'PTV'">
+    <section class="card-section" *ngIf="hasPhase('PTV')">
+      <h3>{{ local.phasePtvLabel }} - {{ local.obstacleSelectionLabel }}</h3>
+      <div class="count-pill">{{ local.selectedCountLabel }}: {{ selectedObstacleCount }}</div>
+      <div class="obstacle-grid">
+        <button
+          type="button"
+          class="obstacle-pill"
+          *ngFor="let obstacle of obstacles"
+          [class.selected]="isObstacleSelected(obstacle.id)"
+          (click)="toggleObstacle(obstacle.id)"
+        >
+          <span>{{ obstacle.name }}</span>
+          <span class="checkmark" *ngIf="isObstacleSelected(obstacle.id)">✓</span>
+        </button>
+      </div>
+    </section>
+    </section>
+
+  </form>
+
+  <div class="unsaved-modal-backdrop" *ngIf="isUnsavedDialogOpen" (click)="keepEditing()">
+    <div class="unsaved-modal" (click)="$event.stopPropagation()">
+      <h3>{{ local.eventUnsavedChangesTitle }}</h3>
+      <p>{{ local.eventUnsavedChangesPrompt }}</p>
+      <div class="unsaved-modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="keepEditing()">{{ local.eventUnsavedStayButton }}</button>
+        <button type="button" class="btn btn-primary" (click)="saveChanges()">{{ local.eventUnsavedSaveButton }}</button>
+        <button type="button" class="btn btn-danger" (click)="discardChanges()">{{ local.eventUnsavedLeaveButton }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" *ngIf="!model && errorMessage">
+  <div class="error-message">{{ errorMessage }}</div>
+  <button class="btn btn-secondary" (click)="goBack()">{{ local.backToEventsButton }}</button>
+</div>

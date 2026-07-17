@@ -13,6 +13,11 @@ import { ObstacleComponent } from './pages/obstacle/obstacle.component';
 import { ObstacleListComponent } from './pages/obstacle/obstacle-list.component';
 import { ObstacleAddComponent } from './pages/obstacle/obstacle-add.component';
 import { ObstacleEditComponent } from './pages/obstacle/obstacle-edit.component';
+import { EventComponent } from './pages/event/event.component';
+import { EventListComponent } from './pages/event/event-list.component';
+import { EventAddComponent } from './pages/event/event-add.component';
+import { EventEditComponent } from './pages/event/event-edit.component';
+import { PendingEventChangesGuard } from './guards/pending-event-changes.guard';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -42,6 +47,15 @@ const routes: Routes = [
       { path: '', component: ObstacleListComponent },
       { path: 'add', component: ObstacleAddComponent },
       { path: 'edit/:id', component: ObstacleEditComponent }
+    ]
+  },
+  {
+    path: 'event',
+    component: EventComponent,
+    children: [
+      { path: '', component: EventListComponent },
+      { path: 'add', component: EventAddComponent, canDeactivate: [PendingEventChangesGuard] },
+      { path: 'edit/:id', component: EventEditComponent, canDeactivate: [PendingEventChangesGuard] }
     ]
   },
   { path: '**', redirectTo: 'home' }

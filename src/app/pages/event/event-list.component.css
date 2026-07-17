@@ -1,0 +1,101 @@
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+  font-style: italic;
+}
+
+.event-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.event-table {
+  width: 100%;
+  margin-top: 2rem;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+thead {
+  background-color: #f5f5f5;
+  border-bottom: 2px solid #ddd;
+}
+
+th {
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background-color: #f9f9f9;
+}
+
+.event-table tbody tr {
+  cursor: pointer;
+}
+
+.selected-actions-row {
+  background: #f8fbff;
+}
+
+.selected-actions-row td {
+  border-bottom: 1px solid #d9e7fb;
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+
+.inline-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inline-actions .btn {
+  min-width: 120px;
+}
+
+.selected-row {
+  background-color: #eaf3ff;
+}
+
+.selected-row:hover {
+  background-color: #dceaff;
+}
+
+.confirm-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #f0c2c7;
+  border-radius: 8px;
+  background: #fff4f5;
+}
+
+.confirm-panel h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.confirm-panel p {
+  margin: 0 0 1rem 0;
+}

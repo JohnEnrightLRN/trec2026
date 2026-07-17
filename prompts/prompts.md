@@ -35,3 +35,8 @@ We need to be able to select one or three of these phases.
 For this part of the development lets leave phase 1 and 2 as blank.
 Phase 3 when selected we need to select x number of obstacles from the obstacles table. Lets put them all in a responsive grid that can select any of the obstacles. Lets have a nice select checkmark and highlight on the grid button and a count at the top of the screen to show the number selected. when the save is pressed we save those obstacles to phase three of the event. we should be able to modify the selected obstacles as required.
 in the future we are going to need to enter a score for each of the obstacles that each rider achieved
+
++++++
+in the events list section I want to remove the 'edit selected event' and 'delete selected event'
+I want the buttons moved and renamed to 'Edit' and 'Delete'. Wehn the event is selected I want them to appear as a new line under that event - so they are part of the row but hidden. When they are pressed they open the relevant pages
+I want to add extra buttons as well called 'Update Scores', 'Print Heights' and 'Final Results' - we will add functionality for these later.
