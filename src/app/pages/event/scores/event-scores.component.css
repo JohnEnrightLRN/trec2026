@@ -77,6 +77,15 @@
   margin-top: 8px;
 }
 
+.timings-button-list {
+  margin-bottom: 16px;
+}
+
+.timings-nav-btn {
+  background: #f5f8ff;
+  color: #1f3b63;
+}
+
 .obstacle-nav-btn {
   border: 1px solid #d7e2f2;
   border-radius: 10px;
@@ -116,6 +125,142 @@
 
 .ptv-score-column {
   padding-left: 6px;
+}
+
+.timings-row {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #e3ebf8;
+  border-radius: 10px;
+  background: #fbfdff;
+}
+
+.timings-row.status-empty {
+  background: #fff5f5;
+  border-color: #f3cccc;
+}
+
+.timings-row.status-partial {
+  background: #fff9ed;
+  border-color: #f2dfb3;
+}
+
+.timings-row.status-complete {
+  background: #f0fdf4;
+  border-color: #b9e5c8;
+}
+
+.timings-rider-name {
+  font-weight: 700;
+  color: #253f62;
+  margin-bottom: 8px;
+}
+
+.timings-input-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.timing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timing-field label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: #4b647f;
+}
+
+.input-invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.timing-error-text {
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.timing-net-value {
+  border: 1px solid #aac1dd;
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #16345e;
+  background: #eef4ff;
+}
+
+.holds-area {
+  border-top: 1px dashed #d5e1f2;
+  padding-top: 10px;
+}
+
+.timing-score-panel {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timing-score-panel label {
+  display: none;
+}
+
+.timing-score-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timing-score-inline-label {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: #4b647f;
+}
+
+.timing-score-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  padding: 6px 10px;
+  border: 1px solid #aac1dd;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #16345e;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.holds-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #304d74;
+}
+
+.hold-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.hold-input {
+  max-width: 140px;
 }
 
 .level-score-group {
@@ -170,6 +315,10 @@
     border-bottom: 1px solid #dbe5f4;
     padding-right: 0;
     padding-bottom: 12px;
+  }
+
+  .timings-input-grid {
+    grid-template-columns: 1fr;
   }
 }
 

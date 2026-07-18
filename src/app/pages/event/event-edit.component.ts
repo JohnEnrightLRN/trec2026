@@ -178,6 +178,7 @@ export class EventEditComponent implements OnInit, EventUnsavedChangesAware {
     }
 
     this.model.participants = this.model.participants.filter(item => this.model!.levels.includes(item.level));
+    this.model.ptvCourseTimings = this.buildPtvCourseTimings(this.model.ptvCourseTimings);
     this.normalizePairLinks();
 
     if (this.selectedParticipantLevel && !this.model.levels.includes(this.selectedParticipantLevel)) {
@@ -240,6 +241,7 @@ export class EventEditComponent implements OnInit, EventUnsavedChangesAware {
         return;
       }
       this.normalizeDateRangeFields();
+      this.model.ptvCourseTimings = this.buildPtvCourseTimings(this.model.ptvCourseTimings || {});
       this.markSavedState();
     } catch (error) {
       this.errorMessage = this.local.eventLoadError;
@@ -535,6 +537,54 @@ export class EventEditComponent implements OnInit, EventUnsavedChangesAware {
     return Boolean(this.model && id && this.model.phase3ObstacleIds.includes(id));
   }
 
+  ptvCourseTimingValue(level: number): string {
+    if (!this.model) {
+      return '';
+    }
+    return this.model.ptvCourseTimings[level] ?? '';
+  }
+
+  updatePtvCourseTiming(level: number, value: string): void {
+    if (!this.model) {
+      return;
+    }
+
+    this.model.ptvCourseTimings = {
+      ...this.model.ptvCourseTimings,
+      [level]: this.sanitizePtvCourseTiming(value)
+    };
+  }
+
+  onPtvCourseTimingKeyDown(event: KeyboardEvent): void {
+    const allowedControlKeys = new Set([
+      'Backspace',
+      'Delete',
+      'ArrowLeft',
+      'ArrowRight',
+      'Tab',
+      'Home',
+      'End'
+    ]);
+
+    if (allowedControlKeys.has(event.key)) {
+      return;
+    }
+
+    if (!/^\d$/.test(event.key) && event.key !== ':') {
+      event.preventDefault();
+      return;
+    }
+
+    const input = event.target as HTMLInputElement;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const nextValue = `${input.value.slice(0, start)}${event.key}${input.value.slice(end)}`;
+
+    if (!this.isValidPartialPtvCourseTiming(this.sanitizePtvCourseTiming(nextValue))) {
+      event.preventDefault();
+    }
+  }
+
   validateModel(): boolean {
     if (!this.model) {
       return false;
@@ -556,8 +606,8 @@ export class EventEditComponent implements OnInit, EventUnsavedChangesAware {
     );
 
     const hasLevels = this.model.levels.length > 0;
-    const hasPtvSelection = !this.hasPhase('PTV') || this.model.phase3ObstacleIds.length > 0;
-    return hasBaseFields && hasLevels && hasPtvSelection;
+    const hasRequiredPtvCourseTimings = !this.hasPhase('PTV') || this.model.levels.every(level => this.isValidPtvCourseTiming(this.ptvCourseTimingValue(level)));
+    return hasBaseFields && hasLevels && hasRequiredPtvCourseTimings;
   }
 
   async onSubmit(): Promise<void> {
@@ -596,6 +646,7 @@ export class EventEditComponent implements OnInit, EventUnsavedChangesAware {
     this.model.eventStartDate = String(this.model.eventStartDate ?? '').trim() || fallbackDate;
     this.model.eventEndDate = String(this.model.eventEndDate ?? '').trim() || this.model.eventStartDate;
     this.model.dateOfEvent = this.model.eventStartDate;
+    this.model.ptvCourseTimings = this.buildPtvCourseTimings(this.model.ptvCourseTimings || {});
   }
 
   private syncEventDates(): void {
@@ -608,6 +659,7 @@ export class EventEditComponent implements OnInit, EventUnsavedChangesAware {
     this.model.eventStartDate = startDate;
     this.model.eventEndDate = endDate;
     this.model.dateOfEvent = startDate;
+    this.model.ptvCourseTimings = this.buildPtvCourseTimings(this.model.ptvCourseTimings || {});
   }
 
   private hasUnsavedChanges(): boolean {
@@ -646,6 +698,57 @@ export class EventEditComponent implements OnInit, EventUnsavedChangesAware {
 
   private serializeModel(model: EventModel): string {
     return JSON.stringify(model);
+  }
+
+  private buildPtvCourseTimings(source: Record<number, string>): Record<number, string> {
+    if (!this.model) {
+      return {};
+    }
+
+    return this.model.levels.reduce((result, level) => {
+      result[level] = this.sanitizePtvCourseTiming(source[level] ?? '');
+      return result;
+    }, {} as Record<number, string>);
+  }
+
+  private isValidPartialPtvCourseTiming(value: string): boolean {
+    const normalized = String(value).trim();
+    if (normalized === '') {
+      return true;
+    }
+
+    if (!/^\d{1,2}(:\d{0,2})?$/.test(normalized)) {
+      return false;
+    }
+
+    const parts = normalized.split(':');
+    const seconds = parts[1] ?? '';
+    return seconds.length <= 2 && (seconds.length === 0 || Number(seconds) <= 59);
+  }
+
+  private sanitizePtvCourseTiming(value: string): string {
+    const raw = String(value).replace(/[^0-9:]/g, '');
+    if (!raw) {
+      return '';
+    }
+
+    const firstColon = raw.indexOf(':');
+    if (firstColon >= 0) {
+      const minutes = raw.slice(0, firstColon).replace(/:/g, '').slice(0, 2);
+      const seconds = raw.slice(firstColon + 1).replace(/:/g, '').slice(0, 2);
+      return `${minutes}:${seconds}`;
+    }
+
+    const digitsOnly = raw.replace(/:/g, '').slice(0, 4);
+    if (digitsOnly.length <= 2) {
+      return digitsOnly;
+    }
+
+    return `${digitsOnly.slice(0, 2)}:${digitsOnly.slice(2, 4)}`;
+  }
+
+  private isValidPtvCourseTiming(value: string): boolean {
+    return /^\d{1,2}:[0-5]\d$/.test(String(value).trim());
   }
 
   private openUnsavedChangesDialog(): Promise<'stay' | 'discard' | 'save'> {

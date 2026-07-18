@@ -19,6 +19,7 @@ import { EventAddComponent } from './pages/event/event-add.component';
 import { EventEditComponent } from './pages/event/event-edit.component';
 import { PendingEventChangesGuard } from './guards/pending-event-changes.guard';
 import { EventScoresComponent } from './pages/event/scores/event-scores.component';
+import { EventResultsComponent } from './pages/event/results/event-results.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -57,7 +58,8 @@ const routes: Routes = [
       { path: '', component: EventListComponent },
       { path: 'add', component: EventAddComponent, canDeactivate: [PendingEventChangesGuard] },
       { path: 'edit/:id', component: EventEditComponent, canDeactivate: [PendingEventChangesGuard] },
-      { path: 'scores/:id', component: EventScoresComponent, canDeactivate: [PendingEventChangesGuard] }
+      { path: 'scores/:id', component: EventScoresComponent, canDeactivate: [PendingEventChangesGuard] },
+      { path: 'results/:id', component: EventResultsComponent }
     ]
   },
   { path: '**', redirectTo: 'home' }

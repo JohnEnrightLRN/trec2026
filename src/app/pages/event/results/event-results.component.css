@@ -1,0 +1,130 @@
+.event-results-page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.results-header h2 {
+  margin: 0;
+}
+
+.card-section {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #dbe5f4;
+  border-radius: 10px;
+  background: #f9fbff;
+}
+
+.card-section h3 {
+  margin: 0 0 0.85rem 0;
+  color: #1f3b63;
+}
+
+.results-subsection + .results-subsection {
+  margin-top: 1rem;
+}
+
+.results-subsection h4 {
+  margin: 0 0 0.75rem 0;
+  color: #34527b;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.results-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.results-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.results-table th,
+.results-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5edf8;
+  text-align: left;
+}
+
+.results-table th {
+  background: linear-gradient(180deg, #eef4ff 0%, #e5efff 100%);
+  color: #1f3b63;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.podium-row {
+  font-weight: 700;
+}
+
+.rank-1 {
+  background: linear-gradient(90deg, #fff8db 0%, #fffdf0 100%);
+}
+
+.rank-2 {
+  background: linear-gradient(90deg, #f3f6fb 0%, #fcfdff 100%);
+}
+
+.rank-3 {
+  background: linear-gradient(90deg, #fff1e3 0%, #fffaf4 100%);
+}
+
+.rank-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rank-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 800;
+}
+
+.winner-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.grand-total-cell {
+  font-size: 1rem;
+  color: #0f2f55;
+}
+
+@media (max-width: 960px) {
+  .results-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

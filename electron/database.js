@@ -85,6 +85,7 @@ async function createDatabase(dbPath) {
     type TEXT NOT NULL DEFAULT '',
     eventLogo TEXT,
     levels TEXT NOT NULL DEFAULT '[1]',
+    ptvCourseTimingsJson TEXT NOT NULL DEFAULT '{}',
     phases TEXT NOT NULL
   )`);
 
@@ -116,10 +117,22 @@ async function createDatabase(dbPath) {
     FOREIGN KEY (eventId) REFERENCES events(id)
   )`);
 
+  db.run(`CREATE TABLE IF NOT EXISTS eventPtvTimings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventId INTEGER NOT NULL,
+    riderId INTEGER NOT NULL,
+    startTime TEXT NOT NULL DEFAULT '',
+    endTime TEXT NOT NULL DEFAULT '',
+    holdTimesJson TEXT NOT NULL DEFAULT '[]',
+    FOREIGN KEY (eventId) REFERENCES events(id)
+  )`);
+
   db.run('CREATE INDEX IF NOT EXISTS idx_eventParticipants_eventId ON eventParticipants(eventId)');
   db.run('CREATE INDEX IF NOT EXISTS idx_eventPhase3Obstacles_eventId ON eventPhase3Obstacles(eventId)');
   db.run('CREATE INDEX IF NOT EXISTS idx_eventPtvScores_eventId ON eventPtvScores(eventId)');
   db.run('CREATE UNIQUE INDEX IF NOT EXISTS idx_eventPtvScores_unique ON eventPtvScores(eventId, obstacleId, riderId)');
+  db.run('CREATE INDEX IF NOT EXISTS idx_eventPtvTimings_eventId ON eventPtvTimings(eventId)');
+  db.run('CREATE UNIQUE INDEX IF NOT EXISTS idx_eventPtvTimings_unique ON eventPtvTimings(eventId, riderId)');
 
   const riderColumnsResult = db.exec('PRAGMA table_info(riders)');
   const riderColumns = riderColumnsResult[0]?.values?.map(column => String(column[1])) || [];
@@ -156,6 +169,9 @@ async function createDatabase(dbPath) {
   }
   if (!eventColumns.includes('levels')) {
     db.run("ALTER TABLE events ADD COLUMN levels TEXT NOT NULL DEFAULT '[1]'");
+  }
+  if (!eventColumns.includes('ptvCourseTimingsJson')) {
+    db.run("ALTER TABLE events ADD COLUMN ptvCourseTimingsJson TEXT NOT NULL DEFAULT '{}'");
   }
 
   db.run(`UPDATE events
@@ -254,6 +270,33 @@ async function createDatabase(dbPath) {
     return [];
   }
 
+  function parsePtvCourseTimings(ptvCourseTimings) {
+    if (!ptvCourseTimings || typeof ptvCourseTimings !== 'object' || Array.isArray(ptvCourseTimings)) {
+      if (typeof ptvCourseTimings === 'string') {
+        try {
+          return parsePtvCourseTimings(JSON.parse(ptvCourseTimings));
+        } catch {
+          return {};
+        }
+      }
+      return {};
+    }
+
+    return Object.entries(ptvCourseTimings).reduce((result, [levelKey, value]) => {
+      const level = Number(levelKey);
+      if (!Number.isInteger(level) || level < 1 || level > 4) {
+        return result;
+      }
+
+      result[level] = String(value ?? '').trim();
+      return result;
+    }, {});
+  }
+
+  function isValidPtvCourseTiming(value) {
+    return /^\d{1,2}:[0-5]\d$/.test(String(value ?? '').trim());
+  }
+
   function validateEvent(event, requireId = false) {
     const id = Number(event?.id);
     const name = String(event?.name ?? '').trim();
@@ -265,6 +308,7 @@ async function createDatabase(dbPath) {
     const locationMapLink = String(event?.locationMapLink ?? '').trim();
     const eventLogo = String(event?.eventLogo ?? '').trim();
     const levels = parseLevels(event?.levels);
+    const ptvCourseTimingsRaw = parsePtvCourseTimings(event?.ptvCourseTimings);
     const phases = parsePhases(event?.phases);
     const participants = Array.isArray(event?.participants) ? event.participants : [];
     const phase3ObstacleIdsRaw = Array.isArray(event?.phase3ObstacleIds) ? event.phase3ObstacleIds : [];
@@ -288,8 +332,13 @@ async function createDatabase(dbPath) {
       throw new Error('Select at least one event level');
     }
 
-    if (phases.includes('PTV') && phase3ObstacleIds.length === 0) {
-      throw new Error('PTV phase requires obstacle selection');
+    const ptvCourseTimings = levels.reduce((result, level) => {
+      result[level] = String(ptvCourseTimingsRaw[level] ?? '').trim();
+      return result;
+    }, {});
+
+    if (phases.includes('PTV') && levels.some(level => !isValidPtvCourseTiming(ptvCourseTimings[level]))) {
+      throw new Error('PTV course timing is required for every selected level');
     }
 
     const cleanedParticipants = participants.map((item, index) => {
@@ -340,6 +389,7 @@ async function createDatabase(dbPath) {
       locationMapLink,
       eventLogo,
       levels,
+      ptvCourseTimings,
       phases,
       participants: cleanedParticipants,
       phase3ObstacleIds
@@ -409,6 +459,7 @@ async function createDatabase(dbPath) {
       locationMapLink: String(row.locationMapLink ?? ''),
       eventLogo: String(row.eventLogo ?? ''),
       levels: parseLevels(String(row.levels ?? '[]')),
+      ptvCourseTimings: parsePtvCourseTimings(String(row.ptvCourseTimingsJson ?? '{}')),
       phases: parsePhases(String(row.phases ?? '[]')),
       participants: getEventParticipants(eventId),
       phase3ObstacleIds: getEventPhase3ObstacleIds(eventId)
@@ -498,6 +549,151 @@ async function createDatabase(dbPath) {
 
     save();
     return { eventId, obstacleId };
+  }
+
+  function parseTimingValue(value) {
+    return String(value ?? '').trim();
+  }
+
+  function isValidClockTime(value) {
+    return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(value ?? '').trim());
+  }
+
+  function normalizeHoldDuration(value) {
+    const normalized = String(value ?? '').trim();
+    const match = normalized.match(/^(\d{1,2}):(\d{1,2})$/);
+    if (!match) {
+      return normalized;
+    }
+
+    const minutes = Number(match[1]);
+    const seconds = Number(match[2]);
+    if (!Number.isInteger(minutes) || !Number.isInteger(seconds) || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59) {
+      return normalized;
+    }
+
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  function isValidHoldDuration(value) {
+    return /^([0-5]\d):([0-5]\d)$/.test(String(value ?? '').trim());
+  }
+
+  function parseHoldTimes(value) {
+    if (Array.isArray(value)) {
+      return value
+        .map(item => String(item ?? '').trim())
+        .filter(item => item.length > 0);
+    }
+
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        return parseHoldTimes(parsed);
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  }
+
+  function getEventPtvTimingsInternal(eventId) {
+    const stmt = db.prepare(`
+      SELECT eventId, riderId, startTime, endTime, holdTimesJson
+      FROM eventPtvTimings
+      WHERE eventId=@eventId
+      ORDER BY riderId ASC
+    `);
+    stmt.bind({ '@eventId': eventId });
+    const timings = [];
+    while (stmt.step()) {
+      const row = stmt.getAsObject();
+      const riderId = Number(row.riderId);
+      if (!Number.isInteger(riderId) || riderId < 1) {
+        continue;
+      }
+
+      timings.push({
+        eventId: Number(eventId),
+        riderId,
+        startTime: parseTimingValue(row.startTime),
+        endTime: parseTimingValue(row.endTime),
+        holdTimes: parseHoldTimes(String(row.holdTimesJson ?? '[]'))
+      });
+    }
+    stmt.free();
+    return timings;
+  }
+
+  function saveEventPtvTimingsInternal(payload) {
+    const eventId = Number(payload?.eventId);
+    const timings = Array.isArray(payload?.timings) ? payload.timings : [];
+
+    if (!Number.isInteger(eventId) || eventId < 1) {
+      throw new Error('Invalid event id for timing save');
+    }
+
+    const event = getEventByIdInternal(eventId);
+    if (!event) {
+      throw new Error('Event not found for timing save');
+    }
+
+    if (!event.phases.includes('PTV')) {
+      throw new Error('PTV timings require PTV phase to be enabled');
+    }
+
+    const participantRiderIds = new Set(event.participants.map(item => item.riderId));
+    const normalized = [];
+
+    for (const item of timings) {
+      const riderId = Number(item?.riderId);
+      const startTime = parseTimingValue(item?.startTime);
+      const endTime = parseTimingValue(item?.endTime);
+      const holdTimes = parseHoldTimes(item?.holdTimes)
+        .map(value => normalizeHoldDuration(value));
+
+      if (!Number.isInteger(riderId) || !participantRiderIds.has(riderId)) {
+        throw new Error('Timing rider does not belong to event participants');
+      }
+
+      if (!isValidClockTime(startTime) || !isValidClockTime(endTime)) {
+        throw new Error('PTV timing start/end values are invalid');
+      }
+
+      if (holdTimes.some(value => !isValidHoldDuration(value))) {
+        throw new Error('PTV timing hold values are invalid');
+      }
+
+      normalized.push({
+        riderId,
+        startTime,
+        endTime,
+        holdTimes
+      });
+    }
+
+    const deleteStmt = db.prepare('DELETE FROM eventPtvTimings WHERE eventId=@eventId');
+    deleteStmt.run({ '@eventId': eventId });
+    deleteStmt.free();
+
+    if (normalized.length > 0) {
+      const insertStmt = db.prepare(`INSERT INTO eventPtvTimings (eventId, riderId, startTime, endTime, holdTimesJson)
+        VALUES (@eventId, @riderId, @startTime, @endTime, @holdTimesJson)`);
+      for (const item of normalized) {
+        insertStmt.run({
+          '@eventId': eventId,
+          '@riderId': item.riderId,
+          '@startTime': item.startTime,
+          '@endTime': item.endTime,
+          '@holdTimesJson': JSON.stringify(item.holdTimes)
+        });
+      }
+      insertStmt.free();
+    }
+
+    save();
+    return { eventId };
   }
 
   function replaceEventParticipants(eventId, participants) {
@@ -949,8 +1145,8 @@ async function createDatabase(dbPath) {
     addEvent: (event) => {
       const valid = validateEvent(event, false);
 
-      const insertStmt = db.prepare(`INSERT INTO events (name, eventDescription, eventStartDate, eventEndDate, dateOfEvent, locationText, locationMapLink, type, eventLogo, levels, phases)
-        VALUES (@name, @eventDescription, @eventStartDate, @eventEndDate, @dateOfEvent, @locationText, @locationMapLink, @type, @eventLogo, @levels, @phases)`);
+      const insertStmt = db.prepare(`INSERT INTO events (name, eventDescription, eventStartDate, eventEndDate, dateOfEvent, locationText, locationMapLink, type, eventLogo, levels, ptvCourseTimingsJson, phases)
+        VALUES (@name, @eventDescription, @eventStartDate, @eventEndDate, @dateOfEvent, @locationText, @locationMapLink, @type, @eventLogo, @levels, @ptvCourseTimingsJson, @phases)`);
       insertStmt.run({
         '@name': valid.name,
         '@eventDescription': valid.eventDescription,
@@ -962,6 +1158,7 @@ async function createDatabase(dbPath) {
         '@type': '',
         '@eventLogo': valid.eventLogo,
         '@levels': JSON.stringify(valid.levels),
+        '@ptvCourseTimingsJson': JSON.stringify(valid.ptvCourseTimings),
         '@phases': JSON.stringify(valid.phases)
       });
       insertStmt.free();
@@ -985,7 +1182,7 @@ async function createDatabase(dbPath) {
         SET name=@name, eventDescription=@eventDescription, eventStartDate=@eventStartDate,
             eventEndDate=@eventEndDate, dateOfEvent=@dateOfEvent,
             locationText=@locationText, locationMapLink=@locationMapLink, type=@type,
-            eventLogo=@eventLogo, levels=@levels, phases=@phases
+            eventLogo=@eventLogo, levels=@levels, ptvCourseTimingsJson=@ptvCourseTimingsJson, phases=@phases
         WHERE id=@id`);
       updateStmt.run({
         '@id': valid.id,
@@ -999,6 +1196,7 @@ async function createDatabase(dbPath) {
         '@type': '',
         '@eventLogo': valid.eventLogo,
         '@levels': JSON.stringify(valid.levels),
+        '@ptvCourseTimingsJson': JSON.stringify(valid.ptvCourseTimings),
         '@phases': JSON.stringify(valid.phases)
       });
       updateStmt.free();
@@ -1022,6 +1220,10 @@ async function createDatabase(dbPath) {
       childScoresStmt.run({ '@eventId': eventId });
       childScoresStmt.free();
 
+      const childTimingsStmt = db.prepare('DELETE FROM eventPtvTimings WHERE eventId=@eventId');
+      childTimingsStmt.run({ '@eventId': eventId });
+      childTimingsStmt.free();
+
       const eventStmt = db.prepare('DELETE FROM events WHERE id=@id');
       eventStmt.run({ '@id': eventId });
       eventStmt.free();
@@ -1038,6 +1240,16 @@ async function createDatabase(dbPath) {
     },
     saveEventPtvScores: (payload) => {
       return saveEventPtvScoresInternal(payload);
+    },
+    getEventPtvTimings: (eventId) => {
+      const id = Number(eventId);
+      if (!Number.isInteger(id) || id < 1) {
+        return [];
+      }
+      return getEventPtvTimingsInternal(id);
+    },
+    saveEventPtvTimings: (payload) => {
+      return saveEventPtvTimingsInternal(payload);
     }
   };
 }

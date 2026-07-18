@@ -23,6 +23,7 @@ export interface EventModel {
   phases: EventPhase[];
   participants: EventParticipantModel[];
   phase3ObstacleIds: number[];
+  ptvCourseTimings: Record<number, string>;
 }
 
 export interface EventPtvScoreModel {
@@ -35,4 +36,19 @@ export interface EventPtvScoreModel {
 export interface SaveEventPtvScoreModel {
   riderId: number;
   score: number;
+}
+
+export interface EventPtvTimingModel {
+  eventId: number;
+  riderId: number;
+  startTime: string;
+  endTime: string;
+  holdTimes: string[];
+}
+
+export interface SaveEventPtvTimingModel {
+  riderId: number;
+  startTime: string;
+  endTime: string;
+  holdTimes: string[];
 }

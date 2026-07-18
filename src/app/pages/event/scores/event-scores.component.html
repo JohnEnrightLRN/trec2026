@@ -43,13 +43,29 @@
 
   <section class="card-section ptv-layout" *ngIf="activePage === 'PTV'">
     <div class="ptv-obstacle-column">
+      <h3>{{ local.eventPtvTimingsTitle }}</h3>
+      <div class="obstacle-button-list timings-button-list">
+        <button
+          type="button"
+          class="obstacle-nav-btn timings-nav-btn"
+          [class.active]="isPtvTimingsActive()"
+          [class.status-empty]="timingsOverallStatus() === 'empty'"
+          [class.status-partial]="timingsOverallStatus() === 'partial'"
+          [class.status-complete]="timingsOverallStatus() === 'complete'"
+          (click)="selectTimingsPanel()"
+        >
+          <span>{{ local.eventPtvTimingsButton }}</span>
+          <span class="obstacle-complete-indicator" *ngIf="isTimingsComplete()">✓</span>
+        </button>
+      </div>
+
       <h3>{{ local.obstacleTitle }}</h3>
       <div class="obstacle-button-list">
         <button
           type="button"
           class="obstacle-nav-btn"
           *ngFor="let obstacle of eventObstacles"
-          [class.active]="selectedObstacleId === obstacle.id"
+          [class.active]="isPtvObstacleActive(obstacle.id)"
           [class.status-empty]="obstacleStatus(obstacle.id) === 'empty'"
           [class.status-partial]="obstacleStatus(obstacle.id) === 'partial'"
           [class.status-complete]="obstacleStatus(obstacle.id) === 'complete'"
@@ -61,7 +77,7 @@
       </div>
     </div>
 
-    <div class="ptv-score-column" *ngIf="selectedObstacleId as obstacleId">
+    <div class="ptv-score-column" *ngIf="isPtvObstacleActive(selectedObstacleId) && selectedObstacleId as obstacleId">
       <h3>{{ local.eventScoresObstacleLabel }}: {{ obstacleNameById(obstacleId) }}</h3>
 
       <div class="level-score-group" *ngFor="let level of participantLevelsInUse">
@@ -84,6 +100,97 @@
 
       <div class="button-row">
         <button type="button" class="btn btn-primary" (click)="saveScoresForSelectedObstacle()">{{ local.eventScoresSaveButton }}</button>
+      </div>
+    </div>
+
+    <div class="ptv-score-column" *ngIf="isPtvTimingsActive()">
+      <h3>{{ local.eventPtvTimingsTitle }}</h3>
+
+      <div class="level-score-group" *ngFor="let level of participantLevelsInUse; trackBy: trackByLevel">
+        <h4>{{ local.levelLabel }} {{ level }}</h4>
+
+        <div
+          class="timings-row"
+          *ngFor="let participant of participantsForLevel(level); trackBy: trackByParticipant"
+          [class.status-empty]="timingStatus(participant.riderId) === 'empty'"
+          [class.status-partial]="timingStatus(participant.riderId) === 'partial'"
+          [class.status-complete]="timingStatus(participant.riderId) === 'complete'"
+        >
+          <div class="timings-rider-name">{{ riderNameById(participant.riderId) }} (#{{ participant.riderNumber }})</div>
+
+          <div class="timings-input-grid">
+            <div class="timing-field">
+              <label>{{ local.eventTimingsStartLabel }}</label>
+              <input
+                type="text"
+                class="score-input"
+                inputmode="numeric"
+                maxlength="5"
+                [value]="timingValue(participant.riderId, 'startTime')"
+                (keydown)="onTimeKeyDown($event)"
+                (input)="updateTimingValue(participant.riderId, 'startTime', $any($event.target).value)"
+                placeholder="00:00"
+              />
+            </div>
+            <div class="timing-field">
+              <label>{{ local.eventTimingsEndLabel }}</label>
+              <input
+                type="text"
+                class="score-input"
+                [class.input-invalid]="isFinishTimeBeforeStart(participant.riderId)"
+                inputmode="numeric"
+                maxlength="5"
+                [value]="timingValue(participant.riderId, 'endTime')"
+                (keydown)="onTimeKeyDown($event)"
+                (input)="updateTimingValue(participant.riderId, 'endTime', $any($event.target).value)"
+                placeholder="00:00"
+              />
+              <div class="timing-error-text" *ngIf="isFinishTimeBeforeStart(participant.riderId)">{{ local.eventTimingsFinishBeforeStartError }}</div>
+            </div>
+            <div class="timing-field">
+              <label>{{ local.eventTimingsTargetLabel }}</label>
+              <div class="timing-net-value">{{ levelTargetTime(level) }}</div>
+            </div>
+            <div class="timing-field">
+              <label>{{ local.eventTimingsNetTimeLabel }}</label>
+              <div class="timing-net-value">{{ calculatedNetTime(participant.riderId) }}</div>
+            </div>
+          </div>
+
+          <div class="holds-area">
+            <div class="holds-header">
+              <span>{{ local.eventTimingsHoldTitle }}</span>
+              <button type="button" class="btn btn-small btn-secondary" (click)="addHoldTime(participant.riderId)">{{ local.eventTimingsAddHoldButton }}</button>
+            </div>
+
+            <div class="hold-row" *ngFor="let hold of holdValues(participant.riderId); let holdIndex = index; trackBy: trackByIndex">
+              <input
+                type="text"
+                class="score-input hold-input"
+                inputmode="numeric"
+                maxlength="5"
+                [attr.data-hold-key]="holdInputKey(participant.riderId, holdIndex)"
+                [value]="hold"
+                (keydown)="onHoldKeyDown($event)"
+                (input)="updateHoldTime(participant.riderId, holdIndex, $any($event.target).value)"
+                [placeholder]="local.eventTimingsHoldPlaceholder"
+              />
+              <button type="button" class="btn btn-small btn-danger" (click)="removeHoldTime(participant.riderId, holdIndex)">{{ local.eventTimingsRemoveHoldButton }}</button>
+            </div>
+
+            <div class="timing-score-panel">
+              <label>{{ local.eventTimingsScoreLabel }}</label>
+              <div class="timing-score-inline">
+                <span class="timing-score-inline-label">{{ local.eventTimingsScoreLabel }}:</span>
+                <span class="timing-score-chip">{{ timingScore(participant.riderId, level) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="button" class="btn btn-primary" (click)="savePtvTimings()">{{ local.eventTimingsSaveButton }}</button>
       </div>
     </div>
   </section>

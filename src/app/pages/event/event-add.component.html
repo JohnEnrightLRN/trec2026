@@ -3,7 +3,7 @@
     <h2>{{ local.addNewEvent }}</h2>
     <div class="header-actions">
       <button type="button" class="btn btn-secondary" (click)="goBack()">{{ local.backToEventsButton }}</button>
-      <button type="submit" class="btn btn-primary" form="eventAddForm">{{ local.addEventButton }}</button>
+      <button type="submit" class="btn btn-primary" form="eventAddForm">{{ local.saveEventButton }}</button>
     </div>
   </div>
 
@@ -204,6 +204,25 @@
           <span class="checkmark" *ngIf="isObstacleSelected(obstacle.id)">✓</span>
         </button>
       </div>
+    </section>
+
+    <section class="card-section" *ngIf="hasPhase('PTV')">
+      <h3>{{ local.eventPtvCourseTimingsTitle }}</h3>
+      <div class="form-grid">
+        <div class="form-row" *ngFor="let level of model.levels">
+          <label>{{ local.levelLabel }} {{ level }} {{ local.eventPtvCourseTimingLabel }} *</label>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            [value]="ptvCourseTimingValue(level)"
+            (keydown)="onPtvCourseTimingKeyDown($event)"
+            (input)="updatePtvCourseTiming(level, $any($event.target).value)"
+            [placeholder]="local.eventPtvCourseTimingPlaceholder"
+          />
+        </div>
+      </div>
+      <p class="hint">{{ local.eventPtvCourseTimingHint }}</p>
     </section>
     </section>
 

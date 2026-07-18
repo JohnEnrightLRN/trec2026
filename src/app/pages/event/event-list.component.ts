@@ -220,7 +220,10 @@ export class EventListComponent implements OnInit {
   }
 
   finalResults(event: EventModel): void {
-    this.featurePending(this.local.finalResultsButton, event);
+    if (!event.id) {
+      return;
+    }
+    this.router.navigate(['/event/results', event.id]);
   }
 
   private featurePending(actionName: string, event: EventModel): void {

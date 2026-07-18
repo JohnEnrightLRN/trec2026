@@ -1,0 +1,86 @@
+<div class="page event-results-page" *ngIf="!loading && event as selectedEvent">
+  <div class="results-header">
+    <h2>{{ local.finalResultsTitle }}: {{ selectedEvent.name }}</h2>
+    <button type="button" class="btn btn-secondary" (click)="goBack()">{{ local.backToEventsButton }}</button>
+  </div>
+
+  <div *ngIf="errorMessage" class="message error-message">{{ errorMessage }}</div>
+
+  <section class="card-section" *ngFor="let group of resultsByLevel">
+    <h3>{{ local.levelLabel }} {{ group.level }}</h3>
+
+    <div class="results-subsection" *ngIf="group.individualRows.length > 0">
+      <h4>{{ local.finalResultsIndividualTitle }}</h4>
+      <div class="results-table-wrap">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>{{ local.finalResultsRankLabel }}</th>
+            <th>{{ local.riderNumberLabel }}</th>
+            <th>{{ local.finalResultsRiderLabel }}</th>
+            <th>{{ local.finalResultsPorLabel }}</th>
+            <th>{{ local.finalResultsMaLabel }}</th>
+            <th>{{ local.finalResultsPtvLabel }}</th>
+            <th>{{ local.finalResultsGrandTotalLabel }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of group.individualRows" [class.podium-row]="row.rank <= 3" [class.rank-1]="row.rank === 1" [class.rank-2]="row.rank === 2" [class.rank-3]="row.rank === 3">
+            <td>
+              <div class="rank-cell">
+                <span class="rank-number">{{ row.rank }}</span>
+                <span class="winner-badge" *ngIf="row.rank <= 3">{{ winnerBadge(row.rank) }}</span>
+              </div>
+            </td>
+            <td>{{ row.riderNumberLabel }}</td>
+            <td>{{ row.riderName }}</td>
+            <td>{{ selectedEvent.phases.includes('POR') ? row.porScore : local.finalResultsNoScoreValue }}</td>
+            <td>{{ selectedEvent.phases.includes('MA') ? row.maScore : local.finalResultsNoScoreValue }}</td>
+            <td>{{ selectedEvent.phases.includes('PTV') ? row.ptvScore : local.finalResultsNoScoreValue }}</td>
+            <td class="grand-total-cell">{{ row.grandTotalScore }}</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="results-subsection" *ngIf="group.pairRows.length > 0">
+      <h4>{{ local.finalResultsPairTitle }}</h4>
+      <div class="results-table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>{{ local.finalResultsRankLabel }}</th>
+              <th>{{ local.riderNumberLabel }}</th>
+              <th>{{ local.finalResultsRiderLabel }}</th>
+              <th>{{ local.finalResultsPorLabel }}</th>
+              <th>{{ local.finalResultsMaLabel }}</th>
+              <th>{{ local.finalResultsPtvLabel }}</th>
+              <th>{{ local.finalResultsGrandTotalLabel }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of group.pairRows" [class.podium-row]="row.rank <= 3" [class.rank-1]="row.rank === 1" [class.rank-2]="row.rank === 2" [class.rank-3]="row.rank === 3">
+              <td>
+                <div class="rank-cell">
+                  <span class="rank-number">{{ row.rank }}</span>
+                  <span class="winner-badge" *ngIf="row.rank <= 3">{{ winnerBadge(row.rank) }}</span>
+                </div>
+              </td>
+              <td>{{ row.riderNumberLabel }}</td>
+              <td>{{ row.riderName }}</td>
+              <td>{{ selectedEvent.phases.includes('POR') ? row.porScore : local.finalResultsNoScoreValue }}</td>
+              <td>{{ selectedEvent.phases.includes('MA') ? row.maScore : local.finalResultsNoScoreValue }}</td>
+              <td>{{ selectedEvent.phases.includes('PTV') ? row.ptvScore : local.finalResultsNoScoreValue }}</td>
+              <td class="grand-total-cell">{{ row.grandTotalScore }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="page" *ngIf="loading">
+  <p>{{ local.finalResultsLoading }}</p>
+</div>
